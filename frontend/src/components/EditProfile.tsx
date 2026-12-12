@@ -54,7 +54,6 @@ export default function EditProfile({ user, sessionToken, onSave, onClose }: Pro
     linkedin_handle: extractLinkedInHandle(user.linkedin_url),
     avatar_url: user.avatar_url ?? null as string | null,
     high_contrast: !!user.high_contrast,
-    is_public: !!user.is_public,
   });
   const [tagInput, setTagInput] = useState('');
   const [avatarProcessing, setAvatarProcessing] = useState(false);
@@ -311,28 +310,6 @@ export default function EditProfile({ user, sessionToken, onSave, onClose }: Pro
               />
             </div>
           </Field>
-
-          {/* Public homepage visibility */}
-          <div className="flex items-center justify-between rounded-xl border border-zinc-700/60 bg-zinc-800/40 px-4 py-3">
-            <div>
-              <p className="text-sm font-medium text-zinc-200">Show me on the public homepage</p>
-              <p className="text-xs text-zinc-500 mt-0.5">Your role and location (never your name) may appear on midlandstechleaders.co.uk</p>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={form.is_public}
-              aria-label="Show me on the public homepage"
-              onClick={() => setForm((f) => ({ ...f, is_public: !f.is_public }))}
-              className={`relative w-11 h-6 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2 focus:ring-offset-zinc-900 shrink-0 ${
-                form.is_public ? 'bg-violet-600' : 'bg-zinc-700'
-              }`}
-            >
-              <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${
-                form.is_public ? 'translate-x-5' : 'translate-x-0'
-              }`} />
-            </button>
-          </div>
 
           {/* Display preference */}
           <div className="flex items-center justify-between rounded-xl border border-zinc-700/60 bg-zinc-800/40 px-4 py-3">

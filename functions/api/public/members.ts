@@ -2,8 +2,9 @@ import type { Env } from '../_shared';
 
 // Public, unauthenticated feed for the midlandstechleaders.co.uk homepage.
 // This is the privacy boundary: it returns ONLY a role and a location,
-// so no member can be identified from it. Never add names, ids, emails,
-// companies or profile links here.
+// so no member can be identified from it. Because it holds nothing personal it
+// covers every approved member, with no opt-in. Never add names, ids, emails,
+// companies or profile links here: anything identifying would need consent.
 
 const ALLOWED_ORIGINS = [
   'https://midlandstechleaders.co.uk',
@@ -24,8 +25,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const { results } = await env.DB.prepare(
     `SELECT role, location
        FROM members
-      WHERE is_public = 1
-        AND status = 'approved'
+      WHERE status = 'approved'
         AND role IS NOT NULL AND TRIM(role) <> ''
       ORDER BY created_at DESC
       LIMIT ?`,
