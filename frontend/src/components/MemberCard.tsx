@@ -24,6 +24,9 @@ export default function MemberCard({ member, onClick }: Props) {
         )}
         <div className="min-w-0 flex-1">
           <p className="font-display font-bold text-zinc-100 truncate tracking-wide">{member.name ?? member.email}</p>
+          {member.role && (
+            <p className="text-sm text-zinc-300 truncate mt-0.5">{member.role}</p>
+          )}
           {member.company && (
             <p className="text-sm text-violet-400 truncate mt-0.5">{member.company}</p>
           )}

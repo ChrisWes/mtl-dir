@@ -39,6 +39,11 @@ export default function MemberProfile({ member, onBack }: Props) {
           {/* Name */}
           <h1 className="font-display text-2xl font-bold text-zinc-100 tracking-wide">{member.name ?? member.email}</h1>
 
+          {/* Role */}
+          {member.role && (
+            <p className="mt-1 text-base text-zinc-300">{member.role}</p>
+          )}
+
           {/* Employment status badge */}
           {member.employment_status && (
             <span className={`inline-flex items-center mt-2 text-xs font-semibold px-2.5 py-1 rounded-lg ${
