@@ -53,6 +53,9 @@ export const onRequestPut: PagesFunction<Env> = async (context) => {
 
   const high_contrast = body.high_contrast === true ? 1 : 0;
 
+  // Only change is_public when the client sends it, so older clients don't reset it
+  const is_public = typeof body.is_public === 'boolean' ? (body.is_public ? 1 : 0) : user.is_public;
+
   const ALLOWED_STATUSES = ['Employed', 'Self-Employed', 'Open to Work', 'Resting'];
   const employment_status = typeof body.employment_status === 'string' && ALLOWED_STATUSES.includes(body.employment_status)
     ? body.employment_status
@@ -84,10 +87,10 @@ export const onRequestPut: PagesFunction<Env> = async (context) => {
     `UPDATE members SET
       name = ?, bio = ?, location = ?, company = ?,
       contact_email = ?, secondary_email = ?, linkedin_url = ?, ask_me_about = ?,
-      avatar_url = ?, high_contrast = ?, employment_status = ?, updated_at = CURRENT_TIMESTAMP
+      avatar_url = ?, high_contrast = ?, is_public = ?, employment_status = ?, updated_at = CURRENT_TIMESTAMP
      WHERE id = ?`,
   )
-    .bind(name, bio, location, company, contact_email, secondary_email, linkedin_url, ask_me_about, avatar_url, high_contrast, employment_status, user.id)
+    .bind(name, bio, location, company, contact_email, secondary_email, linkedin_url, ask_me_about, avatar_url, high_contrast, is_public, employment_status, user.id)
     .run();
 
   const updated = await env.DB.prepare('SELECT * FROM members WHERE id = ?')
