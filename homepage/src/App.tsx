@@ -18,8 +18,10 @@ export default function App() {
       <main>
         <Hero />
         <WhatWeDo />
+        <WhoCanJoin />
         {showMembers && <Members members={members} />}
         {showTeam && <Governance team={team} />}
+        <StayConnected />
         <DirectoryBand />
         <Contact />
       </main>
@@ -46,6 +48,7 @@ function Header({ showMembers, showTeam }: { showMembers: boolean; showTeam: boo
         </a>
         <nav aria-label="Main" className="flex flex-wrap items-center gap-2">
           <NavLink href="#about">What we do</NavLink>
+          <NavLink href="#join">Who can join</NavLink>
           {showMembers && <NavLink href="#members">Members</NavLink>}
           {showTeam && <NavLink href="#governance">Governance</NavLink>}
           <NavLink href="#contact">Contact</NavLink>
@@ -217,6 +220,90 @@ function Governance({ team }: { team: GovernanceMember[] }) {
             </li>
           ))}
         </ul>
+      </div>
+    </section>
+  );
+}
+
+const LINKEDIN_GROUP_URL = 'https://www.linkedin.com/groups/8686135/';
+
+function WhoCanJoin() {
+  return (
+    <section id="join" className={`${container} flex flex-col gap-12 py-22`}>
+      <div className="flex max-w-[720px] flex-col gap-4">
+        <p className={`${eyebrow} text-steel`}>Who can join</p>
+        <h2 className="m-0 font-display text-[44px] leading-[1.1] font-bold">A safe space for people doing the work</h2>
+      </div>
+      <div className="flex flex-wrap gap-5">
+        <div className="flex flex-[1_1_420px] flex-col gap-4 rounded-[20px] border border-edge bg-band p-8">
+          <h3 className="m-0 font-display text-[22px] font-bold">Practitioners only</h3>
+          <p className="m-0 text-base leading-[1.6] text-[#B8B4AD]">
+            MTL is for people who lead and run technology. It is a place to talk openly about the problems you are facing, without being sold to.
+          </p>
+          <ul className="m-0 flex list-none flex-col gap-3 p-0 text-base leading-[1.5]">
+            <li className="flex gap-3">
+              <span aria-hidden="true" className="mt-0.5 text-copper-light">✓</span>
+              <span>Individual consultants belong here and are welcome.</span>
+            </li>
+            <li className="flex gap-3">
+              <span aria-hidden="true" className="mt-0.5 text-copper-light">✓</span>
+              <span>Share experience, ask for advice and recommend what has worked for you.</span>
+            </li>
+            <li className="flex gap-3">
+              <span aria-hidden="true" className="mt-0.5 text-[#E07A6A]">✕</span>
+              <span>No sales people, and no selling or pitching to members.</span>
+            </li>
+          </ul>
+        </div>
+        <div className="flex flex-[1_1_420px] flex-col gap-4 rounded-[20px] border border-edge bg-band p-8">
+          <h3 className="m-0 font-display text-[22px] font-bold">Where is the Midlands?</h3>
+          <p className="m-0 font-display text-2xl leading-[1.3] font-bold text-copper-light">
+            If you think you're in the Midlands, you can join.
+          </p>
+          <p className="m-0 text-base leading-[1.6] text-[#B8B4AD]">
+            We are happy to welcome people from Oxfordshire, East Anglia, Wales and beyond. If you're not served by the London and South communities, or by the northern ones in Liverpool, Leeds and Manchester, you're welcome here.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function StayConnected() {
+  return (
+    <section id="connect" className={`${container} flex flex-col gap-10 pt-22`}>
+      <div className="flex max-w-[720px] flex-col gap-4">
+        <p className={`${eyebrow} text-steel`}>Stay connected</p>
+        <h2 className="m-0 font-display text-[44px] leading-[1.1] font-bold">Two ways to keep in touch</h2>
+      </div>
+      <div className="flex flex-wrap gap-5">
+        <div className="flex flex-[1_1_420px] flex-col gap-3.5 rounded-[20px] border border-edge bg-card p-8">
+          <svg {...iconProps}>
+            <path d="M4 6h16v10H9l-5 4z" />
+            <path d="M8 10h8M8 13h5" />
+          </svg>
+          <h3 className="m-0 font-display text-[22px] font-bold">WhatsApp community</h3>
+          <p className="m-0 text-sm font-semibold tracking-[0.08em] text-steel uppercase">Members only</p>
+          <p className="m-0 text-base leading-[1.6] text-[#B8B4AD]">
+            Every member is entitled to join our WhatsApp community.
+          </p>
+        </div>
+        <div className="flex flex-[1_1_420px] flex-col gap-3.5 rounded-[20px] border border-edge bg-card p-8">
+          <svg {...iconProps}>
+            <circle cx="12" cy="5" r="2.2" />
+            <circle cx="5" cy="18" r="2.2" />
+            <circle cx="19" cy="18" r="2.2" />
+            <path d="M11 7l-5 9M13 7l5 9M7.2 18h9.6" />
+          </svg>
+          <h3 className="m-0 font-display text-[22px] font-bold">LinkedIn group</h3>
+          <p className="m-0 text-sm font-semibold tracking-[0.08em] text-steel uppercase">Open to all</p>
+          <p className="m-0 text-base leading-[1.6] text-[#B8B4AD]">
+            Our LinkedIn group has a much wider membership. Anyone with an interest in the Midlands tech community can join, including suppliers and other commercial organisations.
+          </p>
+          <a href={LINKEDIN_GROUP_URL} target="_blank" rel="noopener noreferrer" className="mt-1 self-start py-2 text-[17px] font-semibold">
+            Join the LinkedIn group ↗
+          </a>
+        </div>
       </div>
     </section>
   );
