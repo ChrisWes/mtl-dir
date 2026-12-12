@@ -228,7 +228,7 @@ export default function EditProfile({ user, sessionToken, onSave, onClose }: Pro
             <span className="text-xs text-zinc-600 text-right">{form.bio.length}/500</span>
           </Field>
 
-          <Field label="Job title">
+          <Field label="Role">
             <input className="dkinput" value={form.role} maxLength={100} onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))} placeholder="e.g. Head of IT" />
           </Field>
 
@@ -316,7 +316,7 @@ export default function EditProfile({ user, sessionToken, onSave, onClose }: Pro
           <div className="flex items-center justify-between rounded-xl border border-zinc-700/60 bg-zinc-800/40 px-4 py-3">
             <div>
               <p className="text-sm font-medium text-zinc-200">Show me on the public homepage</p>
-              <p className="text-xs text-zinc-500 mt-0.5">Your job title and location (never your name) may appear on midlandstechleaders.co.uk</p>
+              <p className="text-xs text-zinc-500 mt-0.5">Your role and location (never your name) may appear on midlandstechleaders.co.uk</p>
             </div>
             <button
               type="button"

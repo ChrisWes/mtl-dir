@@ -1,7 +1,7 @@
 import type { Env } from '../_shared';
 
 // Public, unauthenticated feed for the midlandstechleaders.co.uk homepage.
-// This is the privacy boundary: it returns ONLY a job title and a location,
+// This is the privacy boundary: it returns ONLY a role and a location,
 // so no member can be identified from it. Never add names, ids, emails,
 // companies or profile links here.
 
