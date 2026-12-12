@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS members (
   high_contrast INTEGER NOT NULL DEFAULT 0,
   access_restricted INTEGER NOT NULL DEFAULT 0,
   is_public INTEGER NOT NULL DEFAULT 1,
+  is_governance INTEGER NOT NULL DEFAULT 0,
   employment_status TEXT,
   status TEXT NOT NULL DEFAULT 'pending',
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,

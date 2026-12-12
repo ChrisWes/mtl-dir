@@ -19,6 +19,7 @@ interface AdminMemberRow {
   consent_given: number;
   high_contrast: number;
   access_restricted: number;
+  is_governance: number;
   status: 'pending' | 'approved';
   created_at: string;
   updated_at: string;
@@ -54,7 +55,7 @@ export const onRequestPatch: PagesFunction<Env> = async (context) => {
   const { err } = await requireAdmin(request, env);
   if (err) return err;
 
-  let body: { id?: number; status?: string; access_restricted?: boolean };
+  let body: { id?: number; status?: string; access_restricted?: boolean; is_governance?: boolean };
   try {
     body = await request.json();
   } catch {
@@ -69,6 +70,16 @@ export const onRequestPatch: PagesFunction<Env> = async (context) => {
       `UPDATE members SET access_restricted = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
     )
       .bind(body.access_restricted ? 1 : 0, body.id)
+      .run();
+    return json({ ok: true });
+  }
+
+  // Branch: toggle governance team membership (admin only; members can't set this)
+  if (typeof body.is_governance === 'boolean') {
+    await env.DB.prepare(
+      `UPDATE members SET is_governance = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+    )
+      .bind(body.is_governance ? 1 : 0, body.id)
       .run();
     return json({ ok: true });
   }

@@ -13,6 +13,7 @@ export default function AdminView({ sessionToken, onBack }: Props) {
   const [confirmDelete, setConfirmDelete] = useState<number | null>(null);
   const [togglingId, setTogglingId] = useState<number | null>(null);
   const [restrictingId, setRestrictingId] = useState<number | null>(null);
+  const [governanceId, setGovernanceId] = useState<number | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [actionError, setActionError] = useState('');
 
@@ -74,6 +75,27 @@ export default function AdminView({ sessionToken, onBack }: Props) {
       setActionError('Network error — please try again.');
     } finally {
       setRestrictingId(null);
+    }
+  };
+
+  const toggleGovernance = async (user: AdminUser) => {
+    const next = !user.is_governance;
+    setGovernanceId(user.id);
+    setActionError('');
+    setUsers((prev) => prev.map((u) => u.id === user.id ? { ...u, is_governance: next } : u));
+    try {
+      const res = await fetch('/api/admin/users', {
+        method: 'PATCH', headers, body: JSON.stringify({ id: user.id, is_governance: next }),
+      });
+      if (!res.ok) {
+        setUsers((prev) => prev.map((u) => u.id === user.id ? { ...u, is_governance: user.is_governance } : u));
+        setActionError('Failed to update governance team — please try again.');
+      }
+    } catch {
+      setUsers((prev) => prev.map((u) => u.id === user.id ? { ...u, is_governance: user.is_governance } : u));
+      setActionError('Network error — please try again.');
+    } finally {
+      setGovernanceId(null);
     }
   };
 
@@ -145,6 +167,7 @@ export default function AdminView({ sessionToken, onBack }: Props) {
             <div className="flex items-center gap-3 shrink-0 text-xs text-zinc-600 uppercase tracking-widest">
               <span className="w-[88px] text-center">Approved</span>
               <span className="w-[88px] text-center">Restricted</span>
+              <span className="w-[88px] text-center">Governance</span>
               <span className="w-7" />
             </div>
           </div>
@@ -155,10 +178,12 @@ export default function AdminView({ sessionToken, onBack }: Props) {
               user={user}
               toggling={togglingId === user.id}
               restricting={restrictingId === user.id}
+              governing={governanceId === user.id}
               deleting={deletingId === user.id}
               confirming={confirmDelete === user.id}
               onToggle={() => toggleStatus(user)}
               onToggleRestriction={() => toggleRestriction(user)}
+              onToggleGovernance={() => toggleGovernance(user)}
               onDeleteClick={() => setConfirmDelete(user.id)}
               onDeleteConfirm={() => deleteUser(user.id)}
               onDeleteCancel={() => setConfirmDelete(null)}
@@ -189,16 +214,18 @@ function profileIncomplete(user: AdminUser): boolean {
 }
 
 function UserRow({
-  user, toggling, restricting, deleting, confirming,
-  onToggle, onToggleRestriction, onDeleteClick, onDeleteConfirm, onDeleteCancel,
+  user, toggling, restricting, governing, deleting, confirming,
+  onToggle, onToggleRestriction, onToggleGovernance, onDeleteClick, onDeleteConfirm, onDeleteCancel,
 }: {
   user: AdminUser;
   toggling: boolean;
   restricting: boolean;
+  governing: boolean;
   deleting: boolean;
   confirming: boolean;
   onToggle: () => void;
   onToggleRestriction: () => void;
+  onToggleGovernance: () => void;
   onDeleteClick: () => void;
   onDeleteConfirm: () => void;
   onDeleteCancel: () => void;
@@ -271,6 +298,28 @@ function UserRow({
           >
             <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${
               user.access_restricted ? 'translate-x-4' : 'translate-x-0'
+            }`} />
+          </button>
+        </div>
+
+        {/* Governance team toggle */}
+        <div className="flex items-center gap-2">
+          <span className={`text-xs hidden sm:block ${user.is_governance ? 'text-violet-400' : 'text-zinc-600'}`}>
+            Governance
+          </span>
+          <button
+            role="switch"
+            aria-checked={!!user.is_governance}
+            aria-label="Governance team"
+            onClick={onToggleGovernance}
+            disabled={governing}
+            title={user.is_governance ? 'Remove from governance team' : 'Add to governance team'}
+            className={`relative w-10 h-6 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2 focus:ring-offset-zinc-900 disabled:opacity-40 ${
+              user.is_governance ? 'bg-violet-600' : 'bg-zinc-700'
+            }`}
+          >
+            <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${
+              user.is_governance ? 'translate-x-4' : 'translate-x-0'
             }`} />
           </button>
         </div>

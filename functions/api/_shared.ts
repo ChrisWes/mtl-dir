@@ -26,6 +26,7 @@ export interface MemberRow {
   high_contrast: number;
   access_restricted: number;
   is_public: number;
+  is_governance: number;
   employment_status: string | null;
   status: 'pending' | 'approved';
   created_at: string;

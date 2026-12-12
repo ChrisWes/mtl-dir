@@ -18,6 +18,7 @@ export interface Member {
   high_contrast: boolean;
   access_restricted: boolean;
   is_public: boolean;
+  is_governance: boolean;
   employment_status: string | null;
   status: 'pending' | 'approved';
   updated_at: string | null;
