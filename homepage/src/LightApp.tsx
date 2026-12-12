@@ -51,7 +51,7 @@ function Header({ showMembers, showTeam }: { showMembers: boolean; showTeam: boo
     <header className="border-b border-line bg-white">
       <div className={`${container} flex flex-wrap items-center justify-between gap-4 py-4`}>
         <a href="#top" className="flex items-center gap-3 text-ink no-underline hover:text-ink">
-          <img src="/mtl.png" alt="" width={44} height={44} className="size-11 rounded-xl" />
+          <img src="/mtl-light-icon.png" alt="" width={44} height={44} className="size-11" />
           <span className="font-display text-[19px] font-bold">Midlands Tech Leaders</span>
         </a>
         <nav aria-label="Main" className="flex flex-wrap items-center gap-1">
@@ -100,13 +100,12 @@ function Hero() {
         </div>
         <div className="flex flex-[1_1_360px] justify-center">
           <div className="relative size-[380px] max-w-full max-sm:size-[300px]">
-            <div className="absolute inset-[30px] rounded-full bg-white shadow-[0_20px_60px_rgba(18,32,44,0.10)]" />
             <img
-              src="/mtl.png"
-              alt="Midlands Tech Leaders emblem"
-              width={200}
-              height={200}
-              className="absolute top-1/2 left-1/2 size-[200px] -translate-x-1/2 -translate-y-1/2 rounded-[32px] max-sm:size-[160px]"
+              src="/mtl-light.webp"
+              alt="Midlands Tech Leaders community logo"
+              width={320}
+              height={320}
+              className="absolute inset-[30px] size-[calc(100%-60px)] rounded-full shadow-[0_20px_60px_rgba(18,32,44,0.10)]"
             />
             <Bubble emoji="👩‍💻" className="top-10 left-1.5 size-[72px] bg-tint-peach text-4xl" />
             <Bubble emoji="🧑‍💼" className="top-[18px] right-0 size-16 bg-tint-sky text-[32px]" />
