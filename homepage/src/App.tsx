@@ -360,6 +360,7 @@ function Footer() {
       <div className={`${container} flex flex-wrap justify-between gap-3 py-7 text-sm text-faint`}>
         <span>© {new Date().getFullYear()} Midlands Tech Leaders</span>
         <a href={DIRECTORY_URL} className="text-faint hover:text-ink">Member directory</a>
+        <p className="m-0 w-full text-xs text-faint">This web page last updated on {__LAST_UPDATED__}</p>
       </div>
     </footer>
   );
