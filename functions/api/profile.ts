@@ -33,6 +33,8 @@ export const onRequestPut: PagesFunction<Env> = async (context) => {
   const bio = typeof body.bio === 'string' ? body.bio.slice(0, 500) : null;
   const location = typeof body.location === 'string' ? body.location.slice(0, 100) : null;
   const company = typeof body.company === 'string' ? body.company.slice(0, 100) : null;
+  // Job title: only change it when the client sends it, so older clients don't clear it
+  const role = typeof body.role === 'string' ? (body.role.trim().slice(0, 100) || null) : user.role;
   const linkedin_url = typeof body.linkedin_url === 'string' ? body.linkedin_url.slice(0, 300) : null;
 
   const contact_email_raw = typeof body.contact_email === 'string' ? body.contact_email.trim().slice(0, 200) : null;
@@ -85,12 +87,12 @@ export const onRequestPut: PagesFunction<Env> = async (context) => {
 
   await env.DB.prepare(
     `UPDATE members SET
-      name = ?, bio = ?, location = ?, company = ?,
+      name = ?, bio = ?, location = ?, company = ?, role = ?,
       contact_email = ?, secondary_email = ?, linkedin_url = ?, ask_me_about = ?,
       avatar_url = ?, high_contrast = ?, is_public = ?, employment_status = ?, updated_at = CURRENT_TIMESTAMP
      WHERE id = ?`,
   )
-    .bind(name, bio, location, company, contact_email, secondary_email, linkedin_url, ask_me_about, avatar_url, high_contrast, is_public, employment_status, user.id)
+    .bind(name, bio, location, company, role, contact_email, secondary_email, linkedin_url, ask_me_about, avatar_url, high_contrast, is_public, employment_status, user.id)
     .run();
 
   const updated = await env.DB.prepare('SELECT * FROM members WHERE id = ?')

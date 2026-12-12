@@ -1,21 +1,18 @@
 import type { Env } from '../_shared';
 
 // Public, unauthenticated feed for the midlandstechleaders.co.uk homepage.
-// This is the privacy boundary: only select the columns listed here, and only
-// for approved members who have is_public = 1. Never add email or contact fields.
+// This is the privacy boundary: it returns ONLY a job title and a location,
+// so no member can be identified from it. Never add names, ids, emails,
+// companies or profile links here.
 
 const ALLOWED_ORIGINS = [
   'https://midlandstechleaders.co.uk',
   'https://www.midlandstechleaders.co.uk',
 ];
 
-const PROFILE_BASE = 'https://mtl.yaxy.uk/members/';
-
 interface PublicMemberRow {
-  id: number;
-  name: string;
   role: string | null;
-  organisation: string | null;
+  location: string | null;
 }
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
@@ -25,11 +22,11 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const limit = Math.min(Math.max(Number.isNaN(requested) ? 6 : requested, 1), 24);
 
   const { results } = await env.DB.prepare(
-    `SELECT id, name, role, company AS organisation
+    `SELECT role, location
        FROM members
       WHERE is_public = 1
         AND status = 'approved'
-        AND name IS NOT NULL AND TRIM(name) <> ''
+        AND role IS NOT NULL AND TRIM(role) <> ''
       ORDER BY created_at DESC
       LIMIT ?`,
   )
@@ -37,11 +34,8 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     .all<PublicMemberRow>();
 
   const members = results.map((m) => ({
-    id: m.id,
-    name: m.name,
     role: m.role,
-    organisation: m.organisation,
-    url: `${PROFILE_BASE}${m.id}`,
+    location: m.location && m.location.trim() ? m.location : null,
   }));
 
   const headers: Record<string, string> = {
