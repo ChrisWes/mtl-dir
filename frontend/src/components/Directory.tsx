@@ -8,6 +8,23 @@ import MemberProfile from './MemberProfile';
 import EditProfile from './EditProfile';
 import AdminView from './AdminView';
 
+// Each screen has its own address (#/member/12, #/admin) so the browser's
+// Back and Forward buttons move between screens instead of leaving the site.
+type Route = { view: 'members' | 'admin' | 'profile'; memberId: number | null };
+
+function parseHash(hash: string): Route {
+  if (hash === '#/admin') return { view: 'admin', memberId: null };
+  const m = /^#\/member\/(\d+)$/.exec(hash);
+  if (m) return { view: 'profile', memberId: Number(m[1]) };
+  return { view: 'members', memberId: null };
+}
+
+// History entries we created carry this marker, so "back to the list" can use
+// the browser's own Back when there is one of ours to return to.
+type NavState = { mtl: true; edit?: boolean } | null;
+const navState = () => window.history.state as NavState;
+const listUrl = () => window.location.pathname + window.location.search;
+
 interface Props {
   sessionToken: string;
   currentUser: Member;
@@ -18,13 +35,49 @@ interface Props {
 export default function Directory({ sessionToken, currentUser, onUserUpdate, onSignOut }: Props) {
   const isAdmin = currentUser.email === ADMIN_EMAIL;
   const hasFullAccess = !currentUser.access_restricted && !!(currentUser.company && currentUser.location);
-  const [view, setView] = useState<'members' | 'admin' | 'profile'>('members');
-  const [selectedMember, setSelectedMember] = useState<Member | null>(null);
+  const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash));
+  const [clickedMember, setClickedMember] = useState<Member | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
-  const [showEdit, setShowEdit] = useState(false);
+  const [showEdit, setShowEdit] = useState(() => !!navState()?.edit);
+
+  useEffect(() => {
+    const onPop = () => {
+      setRoute(parseHash(window.location.hash));
+      setShowEdit(!!navState()?.edit);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  const navigate = useCallback((hash: string) => {
+    if (hash === window.location.hash) return;
+    window.history.pushState({ mtl: true } satisfies NavState, '', hash || listUrl());
+    setRoute(parseHash(hash));
+    window.scrollTo(0, 0);
+  }, []);
+
+  const backToList = useCallback(() => {
+    if (navState()?.mtl) {
+      window.history.back();
+    } else {
+      // Opened straight from a link: there is no list entry behind us to go back to
+      window.history.replaceState(null, '', listUrl());
+      setRoute({ view: 'members', memberId: null });
+    }
+  }, []);
+
+  const openEdit = useCallback(() => {
+    window.history.pushState({ mtl: true, edit: true } satisfies NavState, '', window.location.href);
+    setShowEdit(true);
+  }, []);
+
+  const closeEdit = useCallback(() => {
+    if (navState()?.edit) window.history.back();
+    else setShowEdit(false);
+  }, []);
 
   const fetchMembers = useCallback(async () => {
     setLoading(true);
@@ -51,6 +104,14 @@ export default function Directory({ sessionToken, currentUser, onUserUpdate, onS
     return () => clearTimeout(t);
   }, [fetchMembers, search]);
 
+  const selectedMember = route.memberId === null
+    ? null
+    : members.find((m) => m.id === route.memberId) ?? (clickedMember?.id === route.memberId ? clickedMember : null);
+  const view: Route['view'] =
+    route.view === 'admin' && isAdmin ? 'admin'
+    : route.view === 'profile' && hasFullAccess && selectedMember ? 'profile'
+    : 'members';
+
   return (
     <div className="min-h-screen bg-zinc-950">
       {/* Header */}
@@ -61,7 +122,7 @@ export default function Directory({ sessionToken, currentUser, onUserUpdate, onS
           {/* Nav tabs */}
           <div className="flex items-center gap-1 flex-1">
             <button
-              onClick={() => setView('members')}
+              onClick={() => navigate('')}
               className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${
                 view === 'members'
                   ? 'bg-zinc-800 text-zinc-100 font-medium'
@@ -72,7 +133,7 @@ export default function Directory({ sessionToken, currentUser, onUserUpdate, onS
             </button>
             {isAdmin && (
               <button
-                onClick={() => setView('admin')}
+                onClick={() => navigate('#/admin')}
                 className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${
                   view === 'admin'
                     ? 'bg-zinc-800 text-zinc-100 font-medium'
@@ -85,7 +146,7 @@ export default function Directory({ sessionToken, currentUser, onUserUpdate, onS
           </div>
 
           <button
-            onClick={() => setShowEdit(true)}
+            onClick={openEdit}
             className="flex items-center gap-2 px-2.5 py-1.5 text-sm text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 rounded-lg transition-colors"
           >
             {currentUser.avatar_url ? (
@@ -110,10 +171,10 @@ export default function Directory({ sessionToken, currentUser, onUserUpdate, onS
         </div>
       </header>
 
-      {view === 'admin' && <AdminView sessionToken={sessionToken} onBack={() => setView('members')} />}
+      {view === 'admin' && <AdminView sessionToken={sessionToken} onBack={backToList} />}
 
       {view === 'profile' && selectedMember && (
-        <MemberProfile member={selectedMember} onBack={() => setView('members')} />
+        <MemberProfile member={selectedMember} onBack={backToList} />
       )}
 
       <main className={`max-w-5xl mx-auto px-4 py-6 flex flex-col gap-5 ${view !== 'members' ? 'hidden' : ''}`}>
@@ -162,7 +223,7 @@ export default function Directory({ sessionToken, currentUser, onUserUpdate, onS
                 <p className="text-xs text-amber-400/70 mt-0.5">Add your company and location to unlock member details.</p>
               </div>
               <button
-                onClick={() => setShowEdit(true)}
+                onClick={openEdit}
                 className="shrink-0 text-xs font-medium text-amber-300 hover:text-amber-200 underline underline-offset-2 transition-colors"
               >
                 Edit profile →
@@ -202,7 +263,7 @@ export default function Directory({ sessionToken, currentUser, onUserUpdate, onS
         {hasFullAccess && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {members.map((m) => (
-              <MemberCard key={m.id} member={m} onClick={() => { setSelectedMember(m); setView('profile'); }} />
+              <MemberCard key={m.id} member={m} onClick={() => { setClickedMember(m); navigate(`#/member/${m.id}`); }} />
             ))}
           </div>
         )}
@@ -214,8 +275,8 @@ export default function Directory({ sessionToken, currentUser, onUserUpdate, onS
         <EditProfile
           user={currentUser}
           sessionToken={sessionToken}
-          onSave={(updated) => { onUserUpdate(updated); setShowEdit(false); }}
-          onClose={() => setShowEdit(false)}
+          onSave={(updated) => { onUserUpdate(updated); closeEdit(); }}
+          onClose={closeEdit}
         />
       )}
     </div>

@@ -4,3 +4,5 @@ node_modules/
 .dev.vars
 *.txt
 assets/
+# ...but keep source images
+!frontend/src/assets/
