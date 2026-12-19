@@ -26,6 +26,12 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
 
   const { email, name, picture: avatar_url } = payload;
 
+  // Recruiters have separate accounts; a recruiter's Google account can't also be a member
+  const recruiter = await env.DB.prepare('SELECT id FROM recruiters WHERE email = ?').bind(email).first();
+  if (recruiter) {
+    return json({ error: 'This Google account is registered as a recruiter. Members need to sign in with a different account.' }, 403);
+  }
+
   // Upsert member — insert if not exists, leave status unchanged if exists
   await env.DB.prepare(
     `INSERT INTO members (email, name, avatar_url, status)

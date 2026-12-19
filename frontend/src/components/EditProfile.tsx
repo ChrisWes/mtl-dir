@@ -394,7 +394,7 @@ export default function EditProfile({ user, sessionToken, onSave, onClose }: Pro
 
                 <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 px-3 py-3 flex flex-col gap-4">
                   <p className="text-xs text-amber-300">
-                    <strong>For recruiters only.</strong> Other members never see your notice period or pay.
+                    <strong>For recruiters only.</strong> Other members never see your notice period or pay. Recruiters are vetted and approved individually, and only see you while "Open to new roles" is on.
                   </p>
 
                   <Field label="Notice period">
@@ -416,11 +416,11 @@ export default function EditProfile({ user, sessionToken, onSave, onClose }: Pro
                     <div className="flex flex-col gap-2 text-sm text-zinc-300">
                       <label className="flex items-start gap-2">
                         <input type="radio" name="recruiter_visibility" className="mt-1 accent-violet-500" checked={candidate.recruiter_visibility === 'anonymous'} onChange={() => setC({ recruiter_visibility: 'anonymous' })} />
-                        <span>Anonymous: my role and the details above, without my name, employer or contact details. Recruiters can ask for an introduction.</span>
+                        <span>Anonymous: the details above, without my name, current role, employer, home location or contact details. Recruiters can ask for an introduction, which comes to me by email.</span>
                       </label>
                       <label className="flex items-start gap-2">
                         <input type="radio" name="recruiter_visibility" className="mt-1 accent-violet-500" checked={candidate.recruiter_visibility === 'named'} onChange={() => setC({ recruiter_visibility: 'named' })} />
-                        <span>Named: also show my name, LinkedIn and contact email.</span>
+                        <span>Named: also show my name, current role, employer, location, LinkedIn and contact email.</span>
                       </label>
                     </div>
                   </Field>

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import RecruiterAdmin from './RecruiterAdmin';
 import type { AdminUser } from '../types';
 
 interface Props {
@@ -191,6 +192,8 @@ export default function AdminView({ sessionToken, onBack }: Props) {
           ))}
         </div>
       )}
+
+      <RecruiterAdmin sessionToken={sessionToken} />
 
       <BackLink />
     </div>

@@ -5,14 +5,24 @@ import type { Env } from './_shared';
 //   SMTP_PASSWORD = Mailjet secret key
 // Mirrors the Python smtplib pattern: errors are logged but never rethrown.
 
-const CLUB_EMAIL = 'chris@midlandstechleaders.co.uk';
+export const CLUB_EMAIL = 'chris@midlandstechleaders.co.uk';
+
+interface SendOptions {
+  // Who replies go to (default: the club address)
+  replyTo?: { email: string; name?: string };
+  // Copy the club address (default: true)
+  copyClub?: boolean;
+}
 
 export async function sendEmail(
   env: Env,
   to: string,
   subject: string,
   html: string,
+  options: SendOptions = {},
 ): Promise<void> {
+  const replyTo = options.replyTo ?? { email: CLUB_EMAIL, name: 'Midlands Tech Leaders' };
+  const copyClub = options.copyClub ?? true;
   if (!env.SMTP_USERNAME || !env.SMTP_PASSWORD || !env.EMAIL_FROM) {
     console.log('[email] Skipping — SMTP_USERNAME / SMTP_PASSWORD / EMAIL_FROM not configured');
     return;
@@ -30,9 +40,9 @@ export async function sendEmail(
         Messages: [{
           From: { Email: env.EMAIL_FROM, Name: 'Midlands Tech Leaders' },
           // Replies and the admin copy go to the club address, which forwards to Chris
-          ReplyTo: { Email: CLUB_EMAIL, Name: 'Midlands Tech Leaders' },
+          ReplyTo: { Email: replyTo.email, ...(replyTo.name && { Name: replyTo.name }) },
           To: [{ Email: to }],
-          Bcc: [{ Email: CLUB_EMAIL }],
+          ...(copyClub && { Bcc: [{ Email: CLUB_EMAIL }] }),
           Subject: subject,
           HTMLPart: html,
         }],
@@ -112,3 +122,57 @@ export function approvedEmail(name: string | null, siteUrl: string): string {
     </tr></table>`,
   );
 }
+
+// ── Recruiter emails ─────────────────────────────────────────────────────────
+
+export function recruiterSignupAlertEmail(r: { name: string | null; email: string; agency: string | null; linkedin_url: string | null }, siteUrl: string): string {
+  const rows = [
+    ['Name', r.name ?? '(none)'],
+    ['Email', r.email],
+    ['Agency', r.agency ?? '(none)'],
+    ['LinkedIn', r.linkedin_url ?? '(none)'],
+  ].map(([k, v]) => `<tr><td style="padding:4px 16px 4px 0;color:#5B6675;font-size:15px;">${k}</td><td style="padding:4px 0;color:#12202C;font-size:15px;">${escapeHtml(v)}</td></tr>`).join('');
+  return layout(
+    'A recruiter has signed up',
+    p('A recruiter has accepted the terms and is waiting for approval.') +
+    `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 20px;">${rows}</table>` +
+    p(`Approve or decline them on the <a href="${escapeHtml(siteUrl)}/#/admin" style="color:#0B6E5B;">admin screen</a>.`),
+  );
+}
+
+export function recruiterApprovedEmail(name: string | null, siteUrl: string, accessUntil: string | null): string {
+  const until = accessUntil
+    ? ` Your access runs until ${new Date(accessUntil.replace(' ', 'T') + (accessUntil.endsWith('Z') ? '' : 'Z')).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.`
+    : '';
+  return layout(
+    `You're approved, ${escapeHtml(name ?? 'there')}`,
+    p(`Your recruiter access to Midlands Tech Leaders has been approved. You can now see members who are open to new roles and ask for introductions.${until}`) +
+    p('Please keep to the recruiter terms: contact candidates only through introductions, and keep the list to yourself.') +
+    `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 8px;"><tr>
+      <td style="background:#0B6E5B;border-radius:999px;">
+        <a href="${escapeHtml(siteUrl)}/#/recruiters" style="display:inline-block;padding:14px 28px;font-size:16px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:999px;">See candidates →</a>
+      </td>
+    </tr></table>`,
+  );
+}
+
+export function introductionEmail(
+  memberName: string | null,
+  r: { name: string | null; email: string; agency: string | null; linkedin_url: string | null },
+  message: string,
+  anonymous: boolean,
+): string {
+  const who = escapeHtml(r.name ?? r.email) + (r.agency ? ` from ${escapeHtml(r.agency)}` : '');
+  const linkedin = r.linkedin_url
+    ? ` <a href="${escapeHtml(r.linkedin_url)}" style="color:#0B6E5B;">LinkedIn profile</a>.`
+    : '';
+  const quoted = escapeHtml(message).replace(/\n/g, '<br>');
+  return layout(
+    `A recruiter would like an introduction`,
+    p(`Hi ${escapeHtml(memberName ?? 'there')}, ${who} saw your candidate profile on Midlands Tech Leaders and would like to talk to you about a role.${linkedin}`) +
+    `<div style="margin:0 0 20px;padding:16px 20px;background:#F5F7FB;border-left:4px solid #0B6E5B;border-radius:8px;font-size:15px;line-height:1.6;color:#17202B;">${quoted}</div>` +
+    p(`${anonymous ? `<strong style="color:#12202C;">They don't have your name or email address.</strong> ` : ''}If you're interested, just reply to this email and it goes straight to them. If not, you don't need to do anything.`) +
+    p(`You can change what recruiters see, or switch off "Open to new roles", in Edit profile on the member directory.`),
+  );
+}
+

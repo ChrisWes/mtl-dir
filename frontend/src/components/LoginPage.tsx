@@ -6,9 +6,10 @@ const GOOGLE_CLIENT_ID = '840076504590-v7tdndm1grlulv3sofeku0ns9m4rokeo.apps.goo
 
 interface Props {
   onCredential: (credential: string) => void;
+  error?: string;
 }
 
-export default function LoginPage({ onCredential }: Props) {
+export default function LoginPage({ onCredential, error }: Props) {
   const btnRef = useRef<HTMLDivElement>(null);
 
   const initGIS = (cb: (credential: string) => void) => {
@@ -58,6 +59,10 @@ export default function LoginPage({ onCredential }: Props) {
             </div>
 
             <div ref={btnRef} className="flex justify-center w-full min-h-[44px]" />
+
+            {error && (
+              <p className="text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2 text-center">{error}</p>
+            )}
 
             <p className="text-xs text-zinc-600 text-center leading-relaxed">
               New account? You'll be reviewed by the admin before gaining access.

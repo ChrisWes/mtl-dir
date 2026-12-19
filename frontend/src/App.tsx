@@ -1,9 +1,12 @@
-import { useEffect, useReducer, useCallback } from 'react';
+import { useEffect, useReducer, useCallback, useState } from 'react';
 import type { AuthState, Member } from './types';
 import LoginPage from './components/LoginPage';
 import ConsentPage from './components/ConsentPage';
 import PendingPage from './components/PendingPage';
 import Directory from './components/Directory';
+import RecruiterApp from './components/RecruiterApp';
+
+const isRecruiterHash = () => window.location.hash.startsWith('#/recruiters');
 
 const SESSION_KEY = 'tld_session';
 
@@ -34,7 +37,19 @@ function reducer(state: AuthState, action: Action): AuthState {
   }
 }
 
+// Recruiters use a separate app at #/recruiters with its own accounts and sessions
 export default function App() {
+  const [recruiterMode, setRecruiterMode] = useState(isRecruiterHash);
+  useEffect(() => {
+    const onHash = () => setRecruiterMode(isRecruiterHash());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  return recruiterMode ? <RecruiterApp /> : <MemberApp />;
+}
+
+function MemberApp() {
+  const [signInError, setSignInError] = useState('');
   const [state, dispatch] = useReducer(reducer, {
     phase: 'idle',
     sessionToken: null,
@@ -52,6 +67,7 @@ export default function App() {
 
   const handleSignIn = useCallback(async (credential: string) => {
     dispatch({ type: 'SET_LOADING' });
+    setSignInError('');
     try {
       const res = await fetch('/api/auth', {
         method: 'POST',
@@ -62,7 +78,8 @@ export default function App() {
       if (!res.ok || !data.sessionToken || !data.user) throw new Error(data.error ?? 'Auth failed');
       localStorage.setItem(SESSION_KEY, data.sessionToken);
       dispatch({ type: 'SET_AUTH', user: data.user, sessionToken: data.sessionToken });
-    } catch {
+    } catch (e) {
+      setSignInError((e as Error).message === 'Auth failed' ? '' : (e as Error).message);
       dispatch({ type: 'SET_IDLE' });
     }
   }, []);
@@ -109,7 +126,7 @@ export default function App() {
     );
   }
 
-  if (state.phase === 'idle') return <LoginPage onCredential={handleSignIn} />;
+  if (state.phase === 'idle') return <LoginPage onCredential={handleSignIn} error={signInError} />;
 
   if (state.phase === 'consent') {
     return (

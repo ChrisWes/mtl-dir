@@ -6,8 +6,8 @@ import type { Env } from './_shared';
 // - The member themself: everything (ownerView).
 // - Other members: roles sought, type of work, working arrangements and
 //   locations only (memberView). Never pay or notice period.
-// - Recruiters (Task 6 step 2): to be added in a separate view, honouring
-//   recruiter_visibility.
+// - Recruiters: only through the recruiter_candidates database view, which
+//   applies recruiter_visibility (see schema.sql).
 
 export const WORK_TYPES = ['Permanent', 'Interim', 'Fractional', 'Contract'] as const;
 export const WORK_ARRANGEMENTS = ['Remote', 'Hybrid', 'On-site'] as const;
@@ -87,6 +87,13 @@ function money(raw: unknown): number | null {
   return Number.isFinite(n) && n >= 0 && n <= 10_000_000 ? Math.round(n) : null;
 }
 
+// Reference code shown to recruiters instead of the member ID (8 hex characters)
+function newRef(): string {
+  const b = new Uint8Array(4);
+  crypto.getRandomValues(b);
+  return Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+
 // Validate the candidate details sent from the edit-profile form and save them.
 export async function saveCandidate(env: Env, memberId: number, raw: Record<string, unknown>, confirm: boolean): Promise<string | null> {
   const roles_sought = typeof raw.roles_sought === 'string' ? raw.roles_sought.trim().slice(0, 200) || null : null;
@@ -105,8 +112,8 @@ export async function saveCandidate(env: Env, memberId: number, raw: Record<stri
   await env.DB.prepare(
     `INSERT INTO candidate_profiles (
        member_id, roles_sought, work_types, work_arrangements, work_locations, notice_period,
-       salary_min, salary_max, day_rate_min, day_rate_max, recruiter_visibility, confirmed_at, updated_at
-     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CASE WHEN ? THEN CURRENT_TIMESTAMP END, CURRENT_TIMESTAMP)
+       salary_min, salary_max, day_rate_min, day_rate_max, recruiter_visibility, confirmed_at, updated_at, ref
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CASE WHEN ? THEN CURRENT_TIMESTAMP END, CURRENT_TIMESTAMP, ?)
      ON CONFLICT(member_id) DO UPDATE SET
        roles_sought = excluded.roles_sought,
        work_types = excluded.work_types,
@@ -119,6 +126,7 @@ export async function saveCandidate(env: Env, memberId: number, raw: Record<stri
        day_rate_max = excluded.day_rate_max,
        recruiter_visibility = excluded.recruiter_visibility,
        confirmed_at = COALESCE(excluded.confirmed_at, candidate_profiles.confirmed_at),
+       ref = COALESCE(candidate_profiles.ref, excluded.ref),
        updated_at = CURRENT_TIMESTAMP`,
   )
     .bind(
@@ -134,6 +142,7 @@ export async function saveCandidate(env: Env, memberId: number, raw: Record<stri
       day_rate_max,
       recruiter_visibility,
       confirm ? 1 : 0,
+      newRef(),
     )
     .run();
   return null;

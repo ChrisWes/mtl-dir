@@ -58,7 +58,9 @@ export default function ConsentPage({ user, sessionToken, onConsent, onSignOut }
                 <p className="text-xs text-zinc-400 leading-relaxed">
                   By joining this directory, you consent to Midlands Tech Leaders holding your data securely
                   in our private directory. Your information will only be visible to other approved members
-                  of this group for networking and professional collaboration. We will never sell, share, or
+                  of this group for networking and professional collaboration. The one exception is your choice:
+                  if you switch on "Open to new roles", the candidate details you choose are shown to recruiters we
+                  have vetted and approved, anonymously unless you choose otherwise. We will never sell, share, or
                   use your data for external marketing. You can edit your details or request complete deletion
                   at any time by messaging the group admin.
                 </p>
