@@ -1,15 +1,20 @@
-import { Env, json } from '../_shared';
+import { Env, getSessionUser, json } from '../_shared';
 
 const ADMIN_EMAIL = 'chris.weston@gmail.com';
 
-// Diagnostic endpoint — hit GET /api/admin/test-email to send a test email
-// and see the full Mailjet response. Remove once emails are confirmed working.
+// Diagnostic endpoint: GET /api/admin/test-email sends a test email to the
+// admin and returns Mailjet's response. Admin only: it sends real email and
+// reports configuration details.
 export const onRequestGet: PagesFunction<Env> = async (context) => {
-  const { env } = context;
+  const { request, env } = context;
+
+  const user = await getSessionUser(request, env);
+  if (!user) return json({ error: 'Unauthorized' }, 401);
+  if (user.email !== ADMIN_EMAIL) return json({ error: 'Forbidden' }, 403);
 
   // Report what credentials are visible
   const credCheck = {
-    SMTP_USERNAME: env.SMTP_USERNAME ? `set (${env.SMTP_USERNAME.slice(0, 4)}…)` : 'MISSING',
+    SMTP_USERNAME: env.SMTP_USERNAME ? 'set' : 'MISSING',
     SMTP_PASSWORD: env.SMTP_PASSWORD ? 'set' : 'MISSING',
     EMAIL_FROM: env.EMAIL_FROM ?? 'MISSING',
   };

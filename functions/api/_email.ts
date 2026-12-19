@@ -5,6 +5,8 @@ import type { Env } from './_shared';
 //   SMTP_PASSWORD = Mailjet secret key
 // Mirrors the Python smtplib pattern: errors are logged but never rethrown.
 
+const CLUB_EMAIL = 'chris@midlandstechleaders.co.uk';
+
 export async function sendEmail(
   env: Env,
   to: string,
@@ -27,9 +29,10 @@ export async function sendEmail(
       body: JSON.stringify({
         Messages: [{
           From: { Email: env.EMAIL_FROM, Name: 'Midlands Tech Leaders' },
-          ReplyTo: { Email: 'chris.weston@gmail.com' },
+          // Replies and the admin copy go to the club address, which forwards to Chris
+          ReplyTo: { Email: CLUB_EMAIL, Name: 'Midlands Tech Leaders' },
           To: [{ Email: to }],
-          Bcc: [{ Email: 'chris.weston@gmail.com' }],
+          Bcc: [{ Email: CLUB_EMAIL }],
           Subject: subject,
           HTMLPart: html,
         }],
