@@ -45,7 +45,7 @@ interface Candidate {
 
 export const RECRUITER_TERMS = [
   'Midlands Tech Leaders is a community of practitioners. Members who are open to new roles have chosen to share their details with vetted recruiters, and that trust is what makes this list worth having.',
-  'Contact candidates only through "Request an introduction". Do not try to identify anonymous candidates or approach them by other means.',
+  'Please contact candidates only through "Request an introduction". There are lots of ways to find out who they are but it helps us to judge the value of this service to you and our members if you play fair!',
   'Use the list only to put candidates forward for real roles. Do not copy, export, share or resell it, or add candidates to mailing lists.',
   'Describe the role honestly in your introduction requests. Candidates decide whether to reply.',
   'Access is for you personally and runs until the date shown. Midlands Tech Leaders can suspend or end access at any time.',
@@ -317,7 +317,7 @@ function Details({ recruiter, token, onSaved, onSignOut }: {
       <form onSubmit={submit} className="max-w-xl mx-auto px-4 py-10 flex flex-col gap-6">
         <Card>
           <h1 className="font-display text-2xl font-bold text-zinc-100">About you</h1>
-          <p className="text-sm text-zinc-400 mt-1">We use this to review your request. Candidates see your name, agency and LinkedIn when you ask for an introduction.</p>
+          <p className="text-sm text-zinc-400 mt-1">We pass your name, business and LinkedIn profile to our members when you ask for an intro.</p>
           <div className="mt-6 flex flex-col gap-4">
             <TextField label="Your name" value={name} onChange={setName} required />
             <TextField label="Agency or company" value={agency} onChange={setAgency} required />
