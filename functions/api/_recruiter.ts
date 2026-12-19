@@ -68,3 +68,48 @@ export function publicRecruiter(r: RecruiterRow) {
     has_access: hasAccess(r),
   };
 }
+
+export const MEMBER_ACCOUNT_ERROR =
+  'This email address belongs to a Midlands Tech Leaders member. Recruiter access needs a separate account, such as your work email.';
+
+export async function isMemberEmail(env: Env, email: string): Promise<boolean> {
+  return !!(await env.DB.prepare('SELECT id FROM members WHERE lower(email) = lower(?)').bind(email).first());
+}
+
+// Shared by every recruiter sign-in method: refuses member emails, creates
+// the recruiter on first sign-in, and starts a 7-day session.
+export async function signInRecruiter(
+  env: Env,
+  email: string,
+  name: string | null,
+  avatarUrl: string | null,
+): Promise<Response> {
+  email = email.trim().toLowerCase();
+  if (await isMemberEmail(env, email)) return json({ error: MEMBER_ACCOUNT_ERROR }, 403);
+
+  await env.DB.prepare(
+    `INSERT INTO recruiters (email, name, avatar_url) VALUES (?, ?, ?)
+     ON CONFLICT(email) DO UPDATE SET
+       name = COALESCE(recruiters.name, excluded.name),
+       avatar_url = COALESCE(excluded.avatar_url, recruiters.avatar_url),
+       updated_at = CURRENT_TIMESTAMP`,
+  ).bind(email, name, avatarUrl).run();
+
+  const recruiter = await env.DB.prepare('SELECT * FROM recruiters WHERE email = ?').bind(email).first<RecruiterRow>();
+  if (!recruiter) return json({ error: 'Failed to create account' }, 500);
+
+  const sessionToken = newToken();
+  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+  await env.DB.batch([
+    env.DB.prepare('INSERT INTO recruiter_sessions (id, recruiter_id, expires_at) VALUES (?, ?, ?)').bind(sessionToken, recruiter.id, expiresAt),
+    env.DB.prepare(`DELETE FROM recruiter_sessions WHERE recruiter_id = ? AND expires_at <= datetime('now')`).bind(recruiter.id),
+  ]);
+  return json({ sessionToken, recruiter: publicRecruiter(recruiter) });
+}
+
+// Sign-in codes are stored only as a hash, salted with the email address
+export async function hashCode(email: string, code: string): Promise<string> {
+  const data = new TextEncoder().encode(`${email}:${code}`);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+}

@@ -80,6 +80,12 @@ export default function RecruiterApp() {
       .finally(() => setLoading(false));
   }, [token, recruiter]);
 
+  const signedIn = useCallback((sessionToken: string, r: Recruiter) => {
+    localStorage.setItem(TOKEN_KEY, sessionToken);
+    setToken(sessionToken);
+    setRecruiter(r);
+  }, []);
+
   const handleCredential = useCallback(async (credential: string) => {
     setSignInError('');
     setLoading(true);
@@ -91,15 +97,13 @@ export default function RecruiterApp() {
       });
       const d = await res.json() as { sessionToken?: string; recruiter?: Recruiter; error?: string };
       if (!res.ok || !d.sessionToken || !d.recruiter) throw new Error(d.error ?? 'Sign-in failed');
-      localStorage.setItem(TOKEN_KEY, d.sessionToken);
-      setToken(d.sessionToken);
-      setRecruiter(d.recruiter);
+      signedIn(d.sessionToken, d.recruiter);
     } catch (e) {
       setSignInError((e as Error).message);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [signedIn]);
 
   if (loading) {
     return (
@@ -111,7 +115,7 @@ export default function RecruiterApp() {
     );
   }
 
-  if (!token || !recruiter) return <SignIn onCredential={handleCredential} error={signInError} />;
+  if (!token || !recruiter) return <SignIn onCredential={handleCredential} onSignedIn={signedIn} error={signInError} />;
 
   if (!recruiter.terms_accepted) {
     return <Details recruiter={recruiter} token={token} onSaved={setRecruiter} onSignOut={signOut} />;
@@ -164,7 +168,54 @@ function ErrorBox({ message }: { message: string }) {
 
 // ── Sign in ──────────────────────────────────────────────────────────────────
 
-function SignIn({ onCredential, error }: { onCredential: (c: string) => void; error: string }) {
+function SignIn({ onCredential, onSignedIn, error }: {
+  onCredential: (c: string) => void; onSignedIn: (token: string, r: Recruiter) => void; error: string;
+}) {
+  const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
+  const [codeSent, setCodeSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [codeError, setCodeError] = useState('');
+
+  const post = async (url: string, body: unknown) => {
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const d = await res.json() as { ok?: boolean; sessionToken?: string; recruiter?: Recruiter; error?: string };
+    if (!res.ok) throw new Error(d.error ?? 'Something went wrong');
+    return d;
+  };
+
+  const sendCode = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    setBusy(true);
+    setCodeError('');
+    try {
+      await post('/api/recruiter/code/request', { email });
+      setCodeSent(true);
+      setCode('');
+    } catch (err) {
+      setCodeError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const verify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setCodeError('');
+    try {
+      const d = await post('/api/recruiter/code/verify', { email, code });
+      if (d.sessionToken && d.recruiter) onSignedIn(d.sessionToken, d.recruiter);
+    } catch (err) {
+      setCodeError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const input = 'w-full px-3 py-2.5 text-sm bg-white border border-zinc-700 rounded-xl text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20';
+  const button = 'w-full py-2.5 text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700 disabled:opacity-50 rounded-full';
+
   return (
     <Shell>
       <div className="max-w-md mx-auto px-4 py-12 flex flex-col gap-6">
@@ -178,10 +229,49 @@ function SignIn({ onCredential, error }: { onCredential: (c: string) => void; er
                 Recruiter accounts are separate from membership and are approved individually.
               </p>
             </div>
+
+            {!codeSent ? (
+              <form onSubmit={sendCode} className="w-full flex flex-col gap-3 text-left">
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-xs font-medium text-zinc-500 uppercase tracking-widest">Work email</span>
+                  <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@agency.co.uk" className={input} />
+                </label>
+                <button type="submit" disabled={busy || !email.trim()} className={button}>
+                  {busy ? 'Sending…' : 'Email me a sign-in code'}
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={verify} className="w-full flex flex-col gap-3 text-left">
+                <p className="text-sm text-zinc-400 text-center">
+                  We've sent a 6-digit code to <strong className="text-zinc-200">{email.trim()}</strong>. It expires in 15 minutes.
+                </p>
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-xs font-medium text-zinc-500 uppercase tracking-widest">Sign-in code</span>
+                  <input
+                    inputMode="numeric" autoComplete="one-time-code" maxLength={7} required autoFocus
+                    value={code} onChange={(e) => setCode(e.target.value.replace(/[^\d ]/g, ''))}
+                    placeholder="123456" className={`${input} text-center text-lg tracking-[0.4em] font-mono`}
+                  />
+                </label>
+                <button type="submit" disabled={busy || code.replace(/\s/g, '').length !== 6} className={button}>
+                  {busy ? 'Checking…' : 'Sign in'}
+                </button>
+                <div className="flex justify-between text-xs">
+                  <button type="button" onClick={() => { setCodeSent(false); setCodeError(''); }} className="text-zinc-500 hover:text-zinc-200">Use a different email</button>
+                  <button type="button" disabled={busy} onClick={() => sendCode()} className="text-violet-400 hover:underline">Send a new code</button>
+                </div>
+              </form>
+            )}
+
+            <ErrorBox message={codeError} />
+
+            <div className="w-full flex items-center gap-3 text-xs text-zinc-500">
+              <span className="flex-1 h-px bg-zinc-800" />or<span className="flex-1 h-px bg-zinc-800" />
+            </div>
             <GoogleButton onCredential={onCredential} />
             <ErrorBox message={error} />
             <p className="text-xs text-zinc-500 leading-relaxed">
-              Sign in with your work Google account. Members of Midlands Tech Leaders can't use their member account here.
+              Please use your work email. Members of Midlands Tech Leaders can't use their member account here.
             </p>
           </div>
         </Card>

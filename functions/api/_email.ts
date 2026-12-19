@@ -176,3 +176,20 @@ export function introductionEmail(
   );
 }
 
+export function loginCodeEmail(code: string): string {
+  return layout(
+    'Your sign-in code',
+    p('Use this code to sign in to Midlands Tech Leaders recruiter access. It works once and expires in 15 minutes.') +
+    `<p style="margin:8px 0 24px;font-size:34px;font-weight:700;letter-spacing:8px;color:#12202C;font-family:Consolas,Menlo,monospace;">${escapeHtml(code)}</p>` +
+    p("If you didn't ask for this code, you can ignore this email."),
+  );
+}
+
+export function memberNotRecruiterEmail(): string {
+  return layout(
+    'Recruiter access',
+    p('Someone asked for a recruiter sign-in code for this email address. This address belongs to a Midlands Tech Leaders member account, and member accounts can\'t also be recruiter accounts.') +
+    p('If you want recruiter access, please use a different email address, such as your work address. If you didn\'t ask for this, you can ignore this email.'),
+  );
+}
+
