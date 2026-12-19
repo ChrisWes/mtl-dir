@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import mtlLogo from '../assets/mtl.png';
+import mtlLogo from '../assets/mtl-light.webp';
 import Footer from './Footer';
 
 const GOOGLE_CLIENT_ID = '840076504590-v7tdndm1grlulv3sofeku0ns9m4rokeo.apps.googleusercontent.com';
@@ -20,10 +20,10 @@ export default function LoginPage({ onCredential }: Props) {
       use_fedcm_for_prompt: false,
     });
     window.google.accounts.id.renderButton(btnRef.current, {
-      theme: 'filled_black',
+      theme: 'outline',
       size: 'large',
       text: 'signin_with',
-      shape: 'rectangular',
+      shape: 'pill',
       width: 280,
     });
   };
@@ -39,31 +39,19 @@ export default function LoginPage({ onCredential }: Props) {
   }, [onCredential]);
 
   return (
-    <div className="min-h-screen bg-zinc-950 flex flex-col relative overflow-hidden">
-      {/* Ambient glows */}
-      <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-violet-600/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 right-1/4 w-[350px] h-[350px] bg-fuchsia-700/8 rounded-full blur-3xl pointer-events-none" />
-      {/* Subtle grid */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          backgroundImage: 'linear-gradient(to right,#8b5cf608 1px,transparent 1px),linear-gradient(to bottom,#8b5cf608 1px,transparent 1px)',
-          backgroundSize: '32px 32px',
-        }}
-      />
-
+    <div className="min-h-screen bg-[#eef7f4] flex flex-col relative overflow-hidden">
       <div className="relative flex-1 flex items-center justify-center px-4">
         <div className="w-full max-w-sm flex flex-col items-center gap-10">
           {/* Brand */}
           <div className="flex flex-col items-center gap-4 text-center">
-            <img src={mtlLogo} alt="Midlands Tech Leaders" className="w-32 h-32 drop-shadow-2xl" />
-            <p className="font-display text-sm tracking-wide text-violet-400/80 italic font-semibold">
+            <img src={mtlLogo} alt="Midlands Tech Leaders" className="w-40 h-40 rounded-full shadow-[0_20px_60px_rgba(18,32,44,0.10)]" />
+            <p className="font-display text-sm tracking-wide text-violet-400 font-semibold">
               Run by the community, for the community
             </p>
           </div>
 
           {/* Sign-in card */}
-          <div className="w-full bg-zinc-900/80 border border-zinc-700/50 rounded-2xl p-8 flex flex-col items-center gap-6 shadow-2xl shadow-black/60 backdrop-blur-sm">
+          <div className="w-full bg-zinc-900 border border-zinc-800 rounded-2xl p-8 flex flex-col items-center gap-6 shadow-2xl shadow-slate-900/10">
             <div className="text-center">
               <p className="font-display text-base font-bold text-zinc-200 tracking-wide">Member sign-in</p>
               <p className="text-xs text-zinc-500 mt-1">Access is restricted to approved members</p>

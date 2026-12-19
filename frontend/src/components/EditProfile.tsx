@@ -157,8 +157,8 @@ export default function EditProfile({ user, sessionToken, onSave, onClose }: Pro
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm px-0 sm:px-4">
-      <div className="w-full sm:max-w-lg bg-zinc-900 border border-zinc-800 rounded-t-2xl sm:rounded-2xl shadow-2xl shadow-black/60 max-h-[92vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/40 backdrop-blur-sm px-0 sm:px-4">
+      <div className="w-full sm:max-w-lg bg-zinc-900 border border-zinc-800 rounded-t-2xl sm:rounded-2xl shadow-2xl shadow-slate-900/10 max-h-[92vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-800 shrink-0">
           <h2 className="font-display text-base font-bold text-zinc-100 tracking-wide">Edit Profile</h2>
@@ -357,18 +357,18 @@ export default function EditProfile({ user, sessionToken, onSave, onClose }: Pro
           width: 100%;
           padding: 9px 13px;
           font-size: 0.875rem;
-          background: #27272a;
-          border: 1px solid #3f3f46;
+          background: #ffffff;
+          border: 1px solid var(--color-zinc-700);
           border-radius: 0.75rem;
-          color: #f4f4f5;
+          color: var(--color-zinc-100);
           outline: none;
           transition: border-color 0.15s;
           box-sizing: border-box;
         }
-        .dkinput::placeholder { color: #52525b; }
+        .dkinput::placeholder { color: #8a94a3; }
         .dkinput:focus {
-          border-color: #8b5cf6;
-          box-shadow: 0 0 0 3px rgba(139,92,246,0.15);
+          border-color: #0b6e5b;
+          box-shadow: 0 0 0 3px rgba(11,110,91,0.15);
         }
       `}</style>
     </div>

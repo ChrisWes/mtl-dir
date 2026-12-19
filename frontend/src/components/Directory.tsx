@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { Member } from '../types';
 import { ADMIN_EMAIL } from '../types';
-import mtlLogo from '../assets/mtl.png';
+import mtlLogo from '../assets/mtl-light.webp';
 import Footer from './Footer';
 import MemberCard from './MemberCard';
 import MemberProfile from './MemberProfile';
@@ -139,7 +139,7 @@ export default function Directory({ sessionToken, currentUser, onUserUpdate, onS
 
         {/* Title */}
         <div>
-          <h1 className="font-display text-2xl font-bold text-zinc-100 tracking-widest uppercase">Midlands Tech Leaders</h1>
+          <h1 className="font-display text-2xl font-bold text-zinc-100 ">Midlands Tech Leaders</h1>
           <p className="text-xs text-zinc-500 mt-1 tracking-wide">
             {loading ? 'Loading…' : `${members.length} member${members.length !== 1 ? 's' : ''} · approved`}
           </p>

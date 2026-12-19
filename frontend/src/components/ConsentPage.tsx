@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Member } from '../types';
-import mtlLogo from '../assets/mtl.png';
+import mtlLogo from '../assets/mtl-light.webp';
 import Footer from './Footer';
 
 interface Props {
@@ -33,8 +33,8 @@ export default function ConsentPage({ user, sessionToken, onConsent, onSignOut }
   };
 
   return (
-    <div className="min-h-screen bg-zinc-950 flex flex-col relative overflow-hidden">
-      <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-violet-600/8 rounded-full blur-3xl pointer-events-none" />
+    <div className="min-h-screen bg-[#eef7f4] flex flex-col relative overflow-hidden">
+
 
       <div className="relative flex-1 flex items-center justify-center px-4 py-10">
         <div className="w-full max-w-md flex flex-col gap-6">
@@ -44,7 +44,7 @@ export default function ConsentPage({ user, sessionToken, onConsent, onSignOut }
           </div>
 
           {/* Card */}
-          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl shadow-black/60">
+          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl shadow-slate-900/10">
             <div className="px-6 pt-6 pb-4 border-b border-zinc-800">
               <h1 className="font-display text-lg font-bold text-zinc-100 tracking-wide">Before you continue</h1>
               <p className="text-xs text-zinc-500 mt-1">

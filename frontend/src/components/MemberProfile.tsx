@@ -23,7 +23,7 @@ export default function MemberProfile({ member, onBack }: Props) {
       </button>
 
       {/* Profile card */}
-      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-xl shadow-black/40">
+      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-xl shadow-slate-900/10">
         <div className="px-6 pt-6 pb-6">
           {/* Avatar */}
           <div className="mb-5">

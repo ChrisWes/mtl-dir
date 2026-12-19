@@ -1,5 +1,5 @@
 import type { Member } from '../types';
-import mtlLogo from '../assets/mtl.png';
+import mtlLogo from '../assets/mtl-light.webp';
 import Footer from './Footer';
 
 interface Props {
@@ -9,13 +9,12 @@ interface Props {
 
 export default function PendingPage({ user, onSignOut }: Props) {
   return (
-    <div className="min-h-screen bg-zinc-950 flex flex-col relative overflow-hidden">
-      <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-amber-600/8 rounded-full blur-3xl pointer-events-none" />
+    <div className="min-h-screen bg-[#eef7f4] flex flex-col relative overflow-hidden">
 
       <div className="relative flex-1 flex items-center justify-center px-4">
-      <div className="w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-2xl p-8 flex flex-col items-center gap-6 text-center shadow-2xl shadow-black/60">
+      <div className="w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-2xl p-8 flex flex-col items-center gap-6 text-center shadow-2xl shadow-slate-900/10">
         {/* MTL logo */}
-        <img src={mtlLogo} alt="Midlands Tech Leaders" className="w-16 h-16" />
+        <img src={mtlLogo} alt="Midlands Tech Leaders" className="w-20 h-20 rounded-full" />
 
         {/* Lock icon */}
         <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
