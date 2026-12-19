@@ -225,8 +225,9 @@ function SignIn({ onCredential, onSignedIn, error }: {
             <div>
               <h1 className="font-display text-2xl font-bold text-zinc-100">Recruiter access</h1>
               <p className="text-sm text-zinc-400 mt-2 leading-relaxed">
-                See Midlands technology leaders who are open to new roles, and ask for introductions.
-                Recruiter accounts are separate from membership and are approved individually.
+                Many of our members are ready to talk about new roles or are between jobs. Sign up here to view
+                and search that list and ask for introductions. Your account will need to be approved by our
+                admins - we'll get onto it asap.
               </p>
             </div>
 
