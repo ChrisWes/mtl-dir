@@ -1,5 +1,12 @@
 import type { Member } from '../types';
 
+// "Charlie Houston-Brown" -> ["Charlie", "Houston-Brown"]; single names stay on one line
+function nameLines(name: string): string[] {
+  const trimmed = name.trim();
+  const i = trimmed.indexOf(' ');
+  return i === -1 ? [trimmed] : [trimmed.slice(0, i), trimmed.slice(i + 1).trim()];
+}
+
 interface Props {
   member: Member;
   onClick: () => void;
@@ -23,7 +30,12 @@ export default function MemberCard({ member, onClick }: Props) {
           </div>
         )}
         <div className="min-w-0 flex-1">
-          <p className="font-display font-bold text-zinc-100 truncate tracking-wide">{member.name ?? member.email}</p>
+          {/* First name over the rest of the name, a little larger */}
+          <p className="font-display text-xl leading-tight font-bold text-zinc-100">
+            {nameLines(member.name ?? member.email).map((line, i) => (
+              <span key={i} className="block truncate">{line}</span>
+            ))}
+          </p>
           {member.role && (
             <p className="text-sm text-zinc-300 truncate mt-0.5">{member.role}</p>
           )}
