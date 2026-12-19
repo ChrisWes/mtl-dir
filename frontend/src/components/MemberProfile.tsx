@@ -1,4 +1,5 @@
 import type { Member } from '../types';
+import { nameLines } from '../names';
 
 interface Props {
   member: Member;
@@ -37,7 +38,11 @@ export default function MemberProfile({ member, onBack }: Props) {
           </div>
 
           {/* Name */}
-          <h1 className="font-display text-2xl font-bold text-zinc-100 tracking-wide">{member.name ?? member.email}</h1>
+          <h1 className="font-display text-3xl leading-tight font-bold text-zinc-100">
+            {nameLines(member.name ?? member.email).map((line, i) => (
+              <span key={i} className="block">{line}</span>
+            ))}
+          </h1>
 
           {/* Role */}
           {member.role && (

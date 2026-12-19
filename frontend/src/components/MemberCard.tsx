@@ -1,11 +1,5 @@
 import type { Member } from '../types';
-
-// "Charlie Houston-Brown" -> ["Charlie", "Houston-Brown"]; single names stay on one line
-function nameLines(name: string): string[] {
-  const trimmed = name.trim();
-  const i = trimmed.indexOf(' ');
-  return i === -1 ? [trimmed] : [trimmed.slice(0, i), trimmed.slice(i + 1).trim()];
-}
+import { nameLines } from '../names';
 
 interface Props {
   member: Member;
