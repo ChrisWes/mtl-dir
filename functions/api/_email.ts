@@ -179,7 +179,7 @@ export function introductionEmail(
 export function loginCodeEmail(code: string): string {
   return layout(
     'Your sign-in code',
-    p('Use this code to sign in to Midlands Tech Leaders recruiter access. It works once and expires in 15 minutes.') +
+    p('Use this code to sign in to Midlands Tech Leaders recruiter access. The code works once and must be used within 15 minutes. Once you\'re signed in, you stay signed in on that browser for 28 days.') +
     `<p style="margin:8px 0 24px;font-size:34px;font-weight:700;letter-spacing:8px;color:#12202C;font-family:Consolas,Menlo,monospace;">${escapeHtml(code)}</p>` +
     p("If you didn't ask for this code, you can ignore this email."),
   );

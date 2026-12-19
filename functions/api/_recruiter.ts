@@ -69,6 +69,9 @@ export function publicRecruiter(r: RecruiterRow) {
   };
 }
 
+// How long a recruiter stays signed in on one browser
+export const SESSION_DAYS = 28;
+
 export const MEMBER_ACCOUNT_ERROR =
   'This email address belongs to a Midlands Tech Leaders member. Recruiter access needs a separate account, such as your work email.';
 
@@ -77,7 +80,7 @@ export async function isMemberEmail(env: Env, email: string): Promise<boolean> {
 }
 
 // Shared by every recruiter sign-in method: refuses member emails, creates
-// the recruiter on first sign-in, and starts a 7-day session.
+// the recruiter on first sign-in, and starts a session lasting SESSION_DAYS.
 export async function signInRecruiter(
   env: Env,
   email: string,
@@ -99,7 +102,7 @@ export async function signInRecruiter(
   if (!recruiter) return json({ error: 'Failed to create account' }, 500);
 
   const sessionToken = newToken();
-  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+  const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000).toISOString();
   await env.DB.batch([
     env.DB.prepare('INSERT INTO recruiter_sessions (id, recruiter_id, expires_at) VALUES (?, ?, ?)').bind(sessionToken, recruiter.id, expiresAt),
     env.DB.prepare(`DELETE FROM recruiter_sessions WHERE recruiter_id = ? AND expires_at <= datetime('now')`).bind(recruiter.id),

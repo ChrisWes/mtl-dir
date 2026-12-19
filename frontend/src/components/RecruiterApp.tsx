@@ -244,7 +244,7 @@ function SignIn({ onCredential, onSignedIn, error }: {
             ) : (
               <form onSubmit={verify} className="w-full flex flex-col gap-3 text-left">
                 <p className="text-sm text-zinc-400 text-center">
-                  We've sent a 6-digit code to <strong className="text-zinc-200">{email.trim()}</strong>. It expires in 15 minutes.
+                  We've sent a 6-digit code to <strong className="text-zinc-200">{email.trim()}</strong>. Please use it within 15 minutes.
                 </p>
                 <label className="flex flex-col gap-1.5">
                   <span className="text-xs font-medium text-zinc-500 uppercase tracking-widest">Sign-in code</span>
@@ -272,6 +272,7 @@ function SignIn({ onCredential, onSignedIn, error }: {
             <GoogleButton onCredential={onCredential} />
             <ErrorBox message={error} />
             <p className="text-xs text-zinc-500 leading-relaxed">
+              Once signed in, you stay signed in on this browser for 28 days, so you won't need a new code each visit.
               Please use your work email. Members of Midlands Tech Leaders can't use their member account here.
             </p>
           </div>
