@@ -57,6 +57,48 @@ export async function sendEmail(
   }
 }
 
+export interface OutgoingEmail {
+  to: string;
+  subject: string;
+  html: string;
+}
+
+// Send many emails in as few requests as possible (Mailjet takes up to 50 per
+// request). Not copied to the club address. Returns how many Mailjet accepted.
+export async function sendEmails(env: Env, emails: OutgoingEmail[]): Promise<number> {
+  if (!env.SMTP_USERNAME || !env.SMTP_PASSWORD || !env.EMAIL_FROM) {
+    console.log(`[email] Skipping ${emails.length} emails — not configured`);
+    return 0;
+  }
+  const auth = btoa(`${env.SMTP_USERNAME}:${env.SMTP_PASSWORD}`);
+  let sent = 0;
+  for (let i = 0; i < emails.length; i += 50) {
+    const chunk = emails.slice(i, i + 50);
+    try {
+      const res = await fetch('https://api.mailjet.com/v3.1/send', {
+        method: 'POST',
+        headers: { Authorization: `Basic ${auth}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          Messages: chunk.map((e) => ({
+            From: { Email: env.EMAIL_FROM, Name: 'Midlands Tech Leaders' },
+            ReplyTo: { Email: CLUB_EMAIL, Name: 'Midlands Tech Leaders' },
+            To: [{ Email: e.to }],
+            Subject: e.subject,
+            HTMLPart: e.html,
+          })),
+        }),
+      });
+      const data = await res.json().catch(() => null) as { Messages?: { Status: string }[] } | null;
+      const ok = data?.Messages?.filter((m) => m.Status === 'success').length ?? 0;
+      sent += ok;
+      if (ok < chunk.length) console.error(`[email] Batch: ${ok} of ${chunk.length} accepted — ${res.status}`);
+    } catch (e) {
+      console.error('[email] Batch send failed:', e);
+    }
+  }
+  return sent;
+}
+
 // Emails use the light design of midlandstechleaders.co.uk. Email clients need
 // inline styles and table layout; web fonts are not reliable, so Inter falls
 // back to the system font.
@@ -216,6 +258,55 @@ export function listingHiddenEmail(name: string | null, siteUrl: string): string
     'Your listing is now hidden from recruiters',
     p(`Hi ${escapeHtml(name ?? 'there')}, your "Open to new roles" listing on Midlands Tech Leaders wasn't confirmed within 90 days, so we've switched it off. Recruiters can no longer see you.`) +
     p(`Your details are saved. If you're still looking, switch "Open to new roles" back on in Edit profile on the <a href="${escapeHtml(siteUrl)}" style="color:#0B6E5B;">member directory</a>.`),
+  );
+}
+
+// ── Monthly "finish your profile" nudge ─────────────────────────────────────
+
+const li = (html: string) => `<li style="margin:0 0 8px;font-size:16px;line-height:1.5;color:#3E4A59;">${html}</li>`;
+const ul = (items: string[]) => `<ul style="margin:0 0 20px;padding-left:22px;">${items.map(li).join('')}</ul>`;
+const h2 = (text: string) => `<p style="margin:24px 0 10px;font-size:17px;font-weight:700;color:#12202C;">${text}</p>`;
+
+export function profileNudgeEmail(firstName: string | null, siteUrl: string): string {
+  return layout(
+    'Finish your profile?',
+    p(`Hi ${escapeHtml(firstName ?? 'there')}, a quick, friendly nudge: your Midlands Tech Leaders profile still has a few gaps. Filling them in only takes a couple of minutes.`) +
+    h2('A complete profile has') +
+    ul([
+      'Your role and organisation',
+      'Where you\'re based',
+      'A short bio',
+      'Your LinkedIn profile',
+      '"Ask me about": the topics you\'re happy to help other members with',
+      'Your employment status',
+    ]) +
+    h2('Why it\'s worth it') +
+    ul([
+      'Members can find you when they search the directory by role, organisation, location or expertise.',
+      '"Ask me about" lets people know what to come to you for, so the right conversations find you.',
+      'A bio and LinkedIn profile make it easy for members to know who they\'re talking to and connect.',
+    ]) +
+    `<div style="margin:0 0 24px;padding:16px 20px;background:#EEF7F4;border-radius:12px;font-size:15px;line-height:1.6;color:#17202B;">
+      <strong style="color:#12202C;">Looking for a change?</strong> Remember to set your employment status to "Open to Work". That also switches on "Open to new roles", so vetted recruiters can see the details you choose to share (anonymously, unless you say otherwise).
+    </div>` +
+    `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 24px;"><tr>
+      <td style="background:#0B6E5B;border-radius:999px;">
+        <a href="${escapeHtml(siteUrl)}" style="display:inline-block;padding:14px 28px;font-size:16px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:999px;">Update my profile →</a>
+      </td>
+    </tr></table>` +
+    `<p style="margin:0;font-size:13px;line-height:1.5;color:#5B6675;">Sign in, then choose Edit profile from the menu with your name. We send this reminder on the first Monday of the month while a profile has gaps. Reply to this email if you'd rather not get it.</p>`,
+  );
+}
+
+export function nudgeSummaryEmail(sent: number, missing: [string, number][]): string {
+  const rows = missing
+    .map(([k, n]) => `<tr><td style="padding:3px 16px 3px 0;color:#3E4A59;font-size:15px;">${escapeHtml(k)}</td><td style="padding:3px 0;color:#12202C;font-size:15px;font-weight:600;">${n}</td></tr>`)
+    .join('');
+  return layout(
+    'Monthly profile nudge sent',
+    p(`The "finish your profile" email went to <strong>${sent}</strong> member${sent === 1 ? '' : 's'} today (restricted members excluded).`) +
+    p('How many of them are missing each item:') +
+    `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 8px;">${rows}</table>`,
   );
 }
 

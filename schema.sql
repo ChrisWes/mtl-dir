@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS members (
   is_governance INTEGER NOT NULL DEFAULT 0,
   open_to_roles INTEGER NOT NULL DEFAULT 0,
   employment_status TEXT,
+  nudge_sent_at DATETIME,
   status TEXT NOT NULL DEFAULT 'pending',
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
