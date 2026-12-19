@@ -36,6 +36,7 @@ export interface CandidateDetails {
   salary_max: number | null;
   day_rate_min: number | null;
   day_rate_max: number | null;
+  outside_ir35_only: boolean;
   recruiter_visibility: 'anonymous' | 'named';
   confirmed_at: string | null;
 }

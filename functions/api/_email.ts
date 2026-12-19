@@ -193,3 +193,29 @@ export function memberNotRecruiterEmail(): string {
   );
 }
 
+// ── Open to new roles: 90-day freshness ─────────────────────────────────────
+
+const ukLongDate = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' });
+
+export function stillLookingReminderEmail(name: string | null, link: string, hideOn: Date): string {
+  return layout(
+    'Still open to new roles?',
+    p(`Hi ${escapeHtml(name ?? 'there')}, you're listed as open to new roles on Midlands Tech Leaders, so vetted recruiters can see the candidate details you chose to share.`) +
+    p(`To keep the list fresh, listings are hidden after 90 days unless the member confirms. <strong style="color:#12202C;">Yours will be hidden on ${ukLongDate(hideOn)}.</strong>`) +
+    `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 20px;"><tr>
+      <td style="background:#0B6E5B;border-radius:999px;">
+        <a href="${escapeHtml(link)}" style="display:inline-block;padding:14px 28px;font-size:16px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:999px;">Yes, keep me listed →</a>
+      </td>
+    </tr></table>` +
+    p(`If you've found something or aren't looking any more, you don't need to do anything. The same link also lets you switch it off now. Saving your profile in the member directory also keeps you listed.`),
+  );
+}
+
+export function listingHiddenEmail(name: string | null, siteUrl: string): string {
+  return layout(
+    'Your listing is now hidden from recruiters',
+    p(`Hi ${escapeHtml(name ?? 'there')}, your "Open to new roles" listing on Midlands Tech Leaders wasn't confirmed within 90 days, so we've switched it off. Recruiters can no longer see you.`) +
+    p(`Your details are saved. If you're still looking, switch "Open to new roles" back on in Edit profile on the <a href="${escapeHtml(siteUrl)}" style="color:#0B6E5B;">member directory</a>.`),
+  );
+}
+

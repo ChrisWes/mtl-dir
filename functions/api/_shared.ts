@@ -4,6 +4,8 @@ export interface Env {
   SMTP_USERNAME?: string;
   SMTP_PASSWORD?: string;
   EMAIL_FROM?: string;
+  // Shared with the mtl-dir-daily Worker, which runs the daily job
+  CRON_SECRET?: string;
 }
 
 export interface MemberRow {

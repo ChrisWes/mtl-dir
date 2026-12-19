@@ -20,12 +20,13 @@ interface CandidateForm {
   salary_max: string;
   day_rate_min: string;
   day_rate_max: string;
+  outside_ir35_only: boolean;
   recruiter_visibility: 'anonymous' | 'named';
 }
 
 const emptyCandidate: CandidateForm = {
   roles_sought: '', work_types: [], work_arrangements: [], work_locations: '', notice_period: '',
-  salary_min: '', salary_max: '', day_rate_min: '', day_rate_max: '', recruiter_visibility: 'anonymous',
+  salary_min: '', salary_max: '', day_rate_min: '', day_rate_max: '', outside_ir35_only: false, recruiter_visibility: 'anonymous',
 };
 
 const money = (n: number | null) => (n === null ? '' : String(n));
@@ -41,6 +42,7 @@ function toCandidateForm(c: CandidateDetails): CandidateForm {
     salary_max: money(c.salary_max),
     day_rate_min: money(c.day_rate_min),
     day_rate_max: money(c.day_rate_max),
+    outside_ir35_only: c.outside_ir35_only,
     recruiter_visibility: c.recruiter_visibility,
   };
 }
@@ -364,7 +366,7 @@ export default function EditProfile({ user, sessionToken, onSave, onClose }: Pro
             <div className="flex items-center justify-between gap-4">
               <div>
                 <p className="text-sm font-medium text-zinc-200">Open to new roles</p>
-                <p className="text-xs text-zinc-500 mt-0.5">Shows a badge on your profile. Everything below is optional.</p>
+                <p className="text-xs text-zinc-500 mt-0.5">Show your status to other members and recruitment partners. Additional info is all optional but the more you enter, the less you'll hear about irrelevant roles.</p>
               </div>
               <Switch
                 checked={form.open_to_roles}
@@ -375,6 +377,9 @@ export default function EditProfile({ user, sessionToken, onSave, onClose }: Pro
 
             {form.open_to_roles && (
               <>
+                <p className="text-xs text-zinc-500 -mt-1">
+                  Please change this status if your situation changes, it will automatically expire after 90 days anyway, but you will get an email reminder before that happens.
+                </p>
                 <Field label="Roles you're looking for">
                   <input className="dkinput" value={candidate.roles_sought} maxLength={200} onChange={(e) => setC({ roles_sought: e.target.value })} placeholder="e.g. CTO, Head of IT" />
                 </Field>
@@ -392,8 +397,8 @@ export default function EditProfile({ user, sessionToken, onSave, onClose }: Pro
                   <p className="text-xs text-zinc-600">Separate places with commas</p>
                 </Field>
 
-                <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 px-3 py-3 flex flex-col gap-4">
-                  <p className="text-xs text-amber-300">
+                <div className="rounded-xl border border-sky-200 bg-sky-50 px-3 py-3 flex flex-col gap-4">
+                  <p className="text-xs text-sky-900">
                     <strong>For recruiters only.</strong> Other members never see your notice period or pay. Recruiters are vetted and approved individually, and only see you while "Open to new roles" is on.
                   </p>
 
@@ -408,8 +413,12 @@ export default function EditProfile({ user, sessionToken, onSave, onClose }: Pro
                     <Range min={candidate.salary_min} max={candidate.salary_max} onMin={(v) => setC({ salary_min: v })} onMax={(v) => setC({ salary_max: v })} placeholders={['e.g. 90000', 'e.g. 120000']} />
                   </Field>
 
-                  <Field label="Day rate sought (£ a day)">
+                  <Field label="Day rate sought (£ a day, assume inside IR35)">
                     <Range min={candidate.day_rate_min} max={candidate.day_rate_max} onMin={(v) => setC({ day_rate_min: v })} onMax={(v) => setC({ day_rate_max: v })} placeholders={['e.g. 650', 'e.g. 900']} />
+                    <label className="flex items-start gap-2 mt-2.5 text-sm text-zinc-300 cursor-pointer">
+                      <input type="checkbox" checked={candidate.outside_ir35_only} onChange={(e) => setC({ outside_ir35_only: e.target.checked })} className="mt-0.5 w-4 h-4 accent-violet-500" />
+                      <span>Do not consider me for contract roles inside IR35</span>
+                    </label>
                   </Field>
 
                   <Field label="What recruiters can see">

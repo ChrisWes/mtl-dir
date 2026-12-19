@@ -1,0 +1,14 @@
+# Daily timer for the member directory. Calls /api/internal/daily on the
+# Pages site, which does the work (open-to-roles reminders and expiry, tidy-ups).
+# Deploy: npx wrangler deploy (from this folder)
+# Secret: npx wrangler secret put CRON_SECRET (same value as the mtl-dir Pages secret)
+name = "mtl-dir-daily"
+main = "src/index.ts"
+compatibility_date = "2024-09-23"
+workers_dev = false
+
+[triggers]
+crons = ["0 8 * * *"] # 08:00 UTC every day
+
+[vars]
+SITE_URL = "https://mtl.yaxy.uk"

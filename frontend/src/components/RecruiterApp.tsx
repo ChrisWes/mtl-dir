@@ -33,6 +33,7 @@ interface Candidate {
   salary_max: number | null;
   day_rate_min: number | null;
   day_rate_max: number | null;
+  outside_ir35_only: boolean;
   updated_at: string | null;
   name: string | null;
   current_role: string | null;
@@ -50,6 +51,8 @@ export const RECRUITER_TERMS = [
   'Describe the role honestly in your introduction requests. Candidates decide whether to reply.',
   'Access is for you personally and runs until the date shown. Midlands Tech Leaders can suspend or end access at any time.',
 ];
+
+const INSIDE_IR35 = 'Will work inside IR35';
 
 const authHeaders = (token: string) => ({ Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' });
 
@@ -409,6 +412,7 @@ function Candidates({ recruiter, token, onSignOut }: { recruiter: Recruiter; tok
   const [maxNotice, setMaxNotice] = useState('');
   const [salaryBudget, setSalaryBudget] = useState('');
   const [dayRateBudget, setDayRateBudget] = useState('');
+  const [insideIr35, setInsideIr35] = useState(false);
   const [introFor, setIntroFor] = useState<Candidate | null>(null);
 
   const load = useCallback(() => {
@@ -435,9 +439,10 @@ function Candidates({ recruiter, token, onSignOut }: { recruiter: Recruiter; tok
       (!q || c.work_locations.some((l) => l.toLowerCase().includes(q)) || !!c.location?.toLowerCase().includes(q)) &&
       (noticeLimit < 0 || !c.notice_period || NOTICE_PERIODS.indexOf(c.notice_period) <= noticeLimit) &&
       (salary === null || c.salary_min === null || c.salary_min <= salary) &&
-      (dayRate === null || c.day_rate_min === null || c.day_rate_min <= dayRate),
+      (dayRate === null || c.day_rate_min === null || c.day_rate_min <= dayRate) &&
+      (!insideIr35 || !c.outside_ir35_only),
     );
-  }, [candidates, types, arrangements, place, maxNotice, salaryBudget, dayRateBudget]);
+  }, [candidates, types, arrangements, place, maxNotice, salaryBudget, dayRateBudget, insideIr35]);
 
   const toggle = (list: string[], x: string) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
   const accessUntil = recruiter.access_until
@@ -460,6 +465,8 @@ function Candidates({ recruiter, token, onSignOut }: { recruiter: Recruiter; tok
           <div className="flex flex-wrap gap-x-6 gap-y-3">
             <FilterChips label="Type of work" options={WORK_TYPES} selected={types} onToggle={(x) => setTypes(toggle(types, x))} />
             <FilterChips label="Working" options={WORK_ARRANGEMENTS} selected={arrangements} onToggle={(x) => setArrangements(toggle(arrangements, x))} />
+            {/* Hides candidates who only want contracts outside IR35 */}
+            <FilterChips label="IR35" options={[INSIDE_IR35]} selected={insideIr35 ? [INSIDE_IR35] : []} onToggle={() => setInsideIr35(!insideIr35)} />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <FilterInput label="Location" value={place} onChange={setPlace} placeholder="e.g. Birmingham" />
@@ -471,7 +478,7 @@ function Candidates({ recruiter, token, onSignOut }: { recruiter: Recruiter; tok
               </select>
             </label>
             <FilterInput label="Salary budget (£ a year)" value={salaryBudget} onChange={(v) => setSalaryBudget(v.replace(/\D/g, ''))} placeholder="e.g. 110000" />
-            <FilterInput label="Day rate budget (£)" value={dayRateBudget} onChange={(v) => setDayRateBudget(v.replace(/\D/g, ''))} placeholder="e.g. 800" />
+            <FilterInput label="Day rate budget (£, inside IR35)" value={dayRateBudget} onChange={(v) => setDayRateBudget(v.replace(/\D/g, ''))} placeholder="e.g. 800" />
           </div>
         </div>
 
@@ -550,7 +557,8 @@ function CandidateCard({ c, onIntro }: { c: Candidate; onIntro: () => void }) {
     ['Locations', c.work_locations.join(', ') || null],
     ['Notice', c.notice_period],
     ['Salary', range(c.salary_min, c.salary_max, ' a year')],
-    ['Day rate', range(c.day_rate_min, c.day_rate_max, ' a day')],
+    ['Day rate', range(c.day_rate_min, c.day_rate_max, ' a day (inside IR35)')],
+    ['IR35', c.outside_ir35_only ? 'Outside IR35 contracts only' : null],
   ];
   return (
     <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 flex flex-col gap-3">

@@ -16,6 +16,7 @@ interface CandidateViewRow {
   salary_max: number | null;
   day_rate_min: number | null;
   day_rate_max: number | null;
+  outside_ir35_only: number;
   updated_at: string | null;
   name: string | null;
   current_role: string | null;
@@ -56,6 +57,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     salary_max: c.salary_max,
     day_rate_min: c.day_rate_min,
     day_rate_max: c.day_rate_max,
+    outside_ir35_only: !!c.outside_ir35_only,
     updated_at: c.updated_at,
     name: c.name,
     current_role: c.current_role,

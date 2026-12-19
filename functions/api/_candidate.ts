@@ -25,6 +25,7 @@ export interface CandidateRow {
   salary_max: number | null;
   day_rate_min: number | null;
   day_rate_max: number | null;
+  outside_ir35_only: number;
   recruiter_visibility: string;
   confirmed_at: string | null;
   updated_at: string | null;
@@ -50,6 +51,7 @@ export function ownerView(row: CandidateRow | null) {
     salary_max: row?.salary_max ?? null,
     day_rate_min: row?.day_rate_min ?? null,
     day_rate_max: row?.day_rate_max ?? null,
+    outside_ir35_only: !!row?.outside_ir35_only,
     recruiter_visibility: row?.recruiter_visibility ?? 'anonymous',
     confirmed_at: row?.confirmed_at ?? null,
   };
@@ -101,6 +103,7 @@ export async function saveCandidate(env: Env, memberId: number, raw: Record<stri
     ? raw.notice_period
     : null;
   const recruiter_visibility = raw.recruiter_visibility === 'named' ? 'named' : 'anonymous';
+  const outside_ir35_only = raw.outside_ir35_only === true ? 1 : 0;
 
   const salary_min = money(raw.salary_min);
   const salary_max = money(raw.salary_max);
@@ -112,8 +115,8 @@ export async function saveCandidate(env: Env, memberId: number, raw: Record<stri
   await env.DB.prepare(
     `INSERT INTO candidate_profiles (
        member_id, roles_sought, work_types, work_arrangements, work_locations, notice_period,
-       salary_min, salary_max, day_rate_min, day_rate_max, recruiter_visibility, confirmed_at, updated_at, ref
-     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CASE WHEN ? THEN CURRENT_TIMESTAMP END, CURRENT_TIMESTAMP, ?)
+       salary_min, salary_max, day_rate_min, day_rate_max, outside_ir35_only, recruiter_visibility, confirmed_at, updated_at, ref
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CASE WHEN ? THEN CURRENT_TIMESTAMP END, CURRENT_TIMESTAMP, ?)
      ON CONFLICT(member_id) DO UPDATE SET
        roles_sought = excluded.roles_sought,
        work_types = excluded.work_types,
@@ -124,8 +127,12 @@ export async function saveCandidate(env: Env, memberId: number, raw: Record<stri
        salary_max = excluded.salary_max,
        day_rate_min = excluded.day_rate_min,
        day_rate_max = excluded.day_rate_max,
+       outside_ir35_only = excluded.outside_ir35_only,
        recruiter_visibility = excluded.recruiter_visibility,
        confirmed_at = COALESCE(excluded.confirmed_at, candidate_profiles.confirmed_at),
+       -- Confirming restarts the 90 days, so any outstanding reminder no longer applies
+       reminder_sent_at = CASE WHEN excluded.confirmed_at IS NOT NULL THEN NULL ELSE candidate_profiles.reminder_sent_at END,
+       confirm_token = CASE WHEN excluded.confirmed_at IS NOT NULL THEN NULL ELSE candidate_profiles.confirm_token END,
        ref = COALESCE(candidate_profiles.ref, excluded.ref),
        updated_at = CURRENT_TIMESTAMP`,
   )
@@ -140,6 +147,7 @@ export async function saveCandidate(env: Env, memberId: number, raw: Record<stri
       salary_max,
       day_rate_min,
       day_rate_max,
+      outside_ir35_only,
       recruiter_visibility,
       confirm ? 1 : 0,
       newRef(),

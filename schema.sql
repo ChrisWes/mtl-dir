@@ -40,8 +40,12 @@ CREATE TABLE IF NOT EXISTS candidate_profiles (
   recruiter_visibility TEXT NOT NULL DEFAULT 'anonymous',
   confirmed_at DATETIME,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  ref TEXT
+  ref TEXT,
+  reminder_sent_at DATETIME,
+  confirm_token TEXT,
+  outside_ir35_only INTEGER NOT NULL DEFAULT 0
 );
+CREATE UNIQUE INDEX IF NOT EXISTS idx_candidate_profiles_confirm_token ON candidate_profiles(confirm_token);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_candidate_profiles_ref ON candidate_profiles(ref);
 
 CREATE TABLE IF NOT EXISTS sessions (
@@ -105,7 +109,7 @@ SELECT
   c.ref,
   c.recruiter_visibility,
   c.roles_sought, c.work_types, c.work_arrangements, c.work_locations, c.notice_period,
-  c.salary_min, c.salary_max, c.day_rate_min, c.day_rate_max,
+  c.salary_min, c.salary_max, c.day_rate_min, c.day_rate_max, c.outside_ir35_only,
   COALESCE(c.confirmed_at, c.updated_at) AS updated_at,
   CASE WHEN c.recruiter_visibility = 'named' THEN m.name END AS name,
   CASE WHEN c.recruiter_visibility = 'named' THEN m.role END AS current_role,
