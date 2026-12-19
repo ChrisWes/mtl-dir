@@ -1,13 +1,13 @@
-import type { Member } from '../types';
+import type { DirectoryMember } from '../types';
 import { nameLines } from '../names';
 
 interface Props {
-  member: Member;
+  member: DirectoryMember;
   onClick: () => void;
 }
 
 export default function MemberCard({ member, onClick }: Props) {
-  const initials = (member.name ?? member.email)
+  const initials = (member.name ?? 'Member')
     .split(' ').slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
   return (
@@ -26,7 +26,7 @@ export default function MemberCard({ member, onClick }: Props) {
         <div className="min-w-0 flex-1">
           {/* First name over the rest of the name, a little larger */}
           <p className="font-display text-xl leading-tight font-bold text-zinc-100">
-            {nameLines(member.name ?? member.email).map((line, i) => (
+            {nameLines(member.name ?? 'Member').map((line, i) => (
               <span key={i} className="block truncate">{line}</span>
             ))}
           </p>
@@ -41,6 +41,12 @@ export default function MemberCard({ member, onClick }: Props) {
           <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
         </svg>
       </div>
+
+      {member.open_to_roles && (
+        <span className="self-start text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300">
+          Open to new roles
+        </span>
+      )}
 
       {member.bio && (
         <p className="text-sm text-zinc-400 line-clamp-2 leading-relaxed">{member.bio}</p>

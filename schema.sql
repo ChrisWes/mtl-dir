@@ -19,9 +19,26 @@ CREATE TABLE IF NOT EXISTS members (
   access_restricted INTEGER NOT NULL DEFAULT 0,
   is_public INTEGER NOT NULL DEFAULT 1,
   is_governance INTEGER NOT NULL DEFAULT 0,
+  open_to_roles INTEGER NOT NULL DEFAULT 0,
   employment_status TEXT,
   status TEXT NOT NULL DEFAULT 'pending',
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS candidate_profiles (
+  member_id INTEGER PRIMARY KEY REFERENCES members(id) ON DELETE CASCADE,
+  roles_sought TEXT,
+  work_types TEXT NOT NULL DEFAULT '[]',
+  work_arrangements TEXT NOT NULL DEFAULT '[]',
+  work_locations TEXT NOT NULL DEFAULT '[]',
+  notice_period TEXT,
+  salary_min INTEGER,
+  salary_max INTEGER,
+  day_rate_min INTEGER,
+  day_rate_max INTEGER,
+  recruiter_visibility TEXT NOT NULL DEFAULT 'anonymous',
+  confirmed_at DATETIME,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 

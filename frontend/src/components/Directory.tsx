@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import type { Member } from '../types';
+import type { DirectoryMember, Member } from '../types';
 import { ADMIN_EMAIL } from '../types';
 import mtlLogo from '../assets/mtl-light.webp';
 import Footer from './Footer';
@@ -36,11 +36,12 @@ export default function Directory({ sessionToken, currentUser, onUserUpdate, onS
   const isAdmin = currentUser.email === ADMIN_EMAIL;
   const hasFullAccess = !currentUser.access_restricted && !!(currentUser.company && currentUser.location);
   const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash));
-  const [clickedMember, setClickedMember] = useState<Member | null>(null);
-  const [members, setMembers] = useState<Member[]>([]);
+  const [clickedMember, setClickedMember] = useState<DirectoryMember | null>(null);
+  const [members, setMembers] = useState<DirectoryMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
+  const [onlyOpen, setOnlyOpen] = useState(false);
   const [showEdit, setShowEdit] = useState(() => !!navState()?.edit);
 
   useEffect(() => {
@@ -89,7 +90,7 @@ export default function Directory({ sessionToken, currentUser, onUserUpdate, onS
       const res = await fetch(`/api/members?${params}`, {
         headers: { Authorization: `Bearer ${sessionToken}` },
       });
-      const data = await res.json() as { members?: Member[]; error?: string };
+      const data = await res.json() as { members?: DirectoryMember[]; error?: string };
       if (!res.ok) throw new Error(data.error ?? 'Failed to load');
       setMembers(data.members ?? []);
     } catch (err) {
@@ -103,6 +104,8 @@ export default function Directory({ sessionToken, currentUser, onUserUpdate, onS
     const t = setTimeout(fetchMembers, search ? 300 : 0);
     return () => clearTimeout(t);
   }, [fetchMembers, search]);
+
+  const shown = onlyOpen ? members.filter((m) => m.open_to_roles) : members;
 
   const selectedMember = route.memberId === null
     ? null
@@ -202,8 +205,22 @@ export default function Directory({ sessionToken, currentUser, onUserUpdate, onS
         <div>
           <h1 className="font-display text-2xl font-bold text-zinc-100 ">Midlands Tech Leaders</h1>
           <p className="text-xs text-zinc-500 mt-1 tracking-wide">
-            {loading ? 'Loading…' : `${members.length} member${members.length !== 1 ? 's' : ''} · approved`}
+            {loading ? 'Loading…' : `${shown.length} member${shown.length !== 1 ? 's' : ''}${onlyOpen ? ' open to new roles' : ' · approved'}`}
           </p>
+          {hasFullAccess && (
+            <button
+              type="button"
+              aria-pressed={onlyOpen}
+              onClick={() => setOnlyOpen((v) => !v)}
+              className={`mt-3 text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors ${
+                onlyOpen
+                  ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+                  : 'bg-zinc-900 border-zinc-700 text-zinc-400 hover:text-zinc-200'
+              }`}
+            >
+              {onlyOpen ? '✓ ' : ''}Open to new roles
+            </button>
+          )}
         </div>
 
         {/* Error */}
@@ -232,7 +249,7 @@ export default function Directory({ sessionToken, currentUser, onUserUpdate, onS
             {!loading && (
               <div className="flex flex-col gap-2">
                 {members.map((m) => {
-                  const initials = (m.name ?? m.email).split(' ').slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+                  const initials = (m.name ?? 'Member').split(' ').slice(0, 2).map((w) => w[0]).join('').toUpperCase();
                   return (
                     <div key={m.id} className="bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 flex items-center gap-3">
                       {m.avatar_url ? (
@@ -242,7 +259,7 @@ export default function Directory({ sessionToken, currentUser, onUserUpdate, onS
                           {initials}
                         </div>
                       )}
-                      <span className="text-sm text-zinc-300">{m.name ?? m.email}</span>
+                      <span className="text-sm text-zinc-300">{m.name ?? 'Member'}</span>
                     </div>
                   );
                 })}
@@ -252,7 +269,7 @@ export default function Directory({ sessionToken, currentUser, onUserUpdate, onS
         )}
 
         {/* Full access: card grid */}
-        {hasFullAccess && !loading && members.length === 0 && !error && (
+        {hasFullAccess && !loading && shown.length === 0 && !error && (
           <div className="text-center py-20 text-zinc-700">
             <svg className="w-10 h-10 mx-auto mb-3 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M15.182 16.318A4.486 4.486 0 0012.016 15a4.486 4.486 0 00-3.198 1.318M21 12a9 9 0 11-18 0 9 9 0 0118 0zM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75zm-.375 0h.008v.015h-.008V9.75zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75zm-.375 0h.008v.015h-.008V9.75z" />
@@ -262,7 +279,7 @@ export default function Directory({ sessionToken, currentUser, onUserUpdate, onS
         )}
         {hasFullAccess && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {members.map((m) => (
+            {shown.map((m) => (
               <MemberCard key={m.id} member={m} onClick={() => { setClickedMember(m); navigate(`#/member/${m.id}`); }} />
             ))}
           </div>

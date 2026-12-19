@@ -1,11 +1,48 @@
-import { useState, useRef } from 'react';
-import type { Member } from '../types';
+import { useState, useRef, useEffect } from 'react';
+import type { CandidateDetails, Member } from '../types';
+import { WORK_TYPES, WORK_ARRANGEMENTS, NOTICE_PERIODS } from '../types';
 
 interface Props {
   user: Member;
   sessionToken: string;
   onSave: (updated: Member) => void;
   onClose: () => void;
+}
+
+// Candidate details as edited in the form: money and locations as typed text
+interface CandidateForm {
+  roles_sought: string;
+  work_types: string[];
+  work_arrangements: string[];
+  work_locations: string;
+  notice_period: string;
+  salary_min: string;
+  salary_max: string;
+  day_rate_min: string;
+  day_rate_max: string;
+  recruiter_visibility: 'anonymous' | 'named';
+}
+
+const emptyCandidate: CandidateForm = {
+  roles_sought: '', work_types: [], work_arrangements: [], work_locations: '', notice_period: '',
+  salary_min: '', salary_max: '', day_rate_min: '', day_rate_max: '', recruiter_visibility: 'anonymous',
+};
+
+const money = (n: number | null) => (n === null ? '' : String(n));
+
+function toCandidateForm(c: CandidateDetails): CandidateForm {
+  return {
+    roles_sought: c.roles_sought ?? '',
+    work_types: c.work_types,
+    work_arrangements: c.work_arrangements,
+    work_locations: c.work_locations.join(', '),
+    notice_period: c.notice_period ?? '',
+    salary_min: money(c.salary_min),
+    salary_max: money(c.salary_max),
+    day_rate_min: money(c.day_rate_min),
+    day_rate_max: money(c.day_rate_max),
+    recruiter_visibility: c.recruiter_visibility,
+  };
 }
 
 const extractLinkedInHandle = (url: string | null): string => {
@@ -54,7 +91,25 @@ export default function EditProfile({ user, sessionToken, onSave, onClose }: Pro
     linkedin_handle: extractLinkedInHandle(user.linkedin_url),
     avatar_url: user.avatar_url ?? null as string | null,
     high_contrast: !!user.high_contrast,
+    open_to_roles: !!user.open_to_roles,
   });
+  const [candidate, setCandidate] = useState<CandidateForm>(emptyCandidate);
+  const [candidateLoaded, setCandidateLoaded] = useState(false);
+  const setC = (patch: Partial<CandidateForm>) => setCandidate((c) => ({ ...c, ...patch }));
+  const toggleIn = (list: string[], item: string) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);
+
+  // The candidate details aren't part of the signed-in user record, so load them here
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/profile', { headers: { Authorization: `Bearer ${sessionToken}` } })
+      .then((r) => r.json())
+      .then((data: { candidate?: CandidateDetails }) => {
+        if (!cancelled && data.candidate) setCandidate(toCandidateForm(data.candidate));
+      })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setCandidateLoaded(true); });
+    return () => { cancelled = true; };
+  }, [sessionToken]);
   const [tagInput, setTagInput] = useState('');
   const [avatarProcessing, setAvatarProcessing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -144,7 +199,18 @@ export default function EditProfile({ user, sessionToken, onSave, onClose }: Pro
       const res = await fetch('/api/profile', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sessionToken}` },
-        body: JSON.stringify({ ...form, linkedin_url, ask_me_about: finalTags }),
+        body: JSON.stringify({
+          ...form,
+          linkedin_url,
+          ask_me_about: finalTags,
+          // Only send candidate details once loaded, so a failed load can't wipe them
+          ...(candidateLoaded && {
+            candidate: {
+              ...candidate,
+              work_locations: candidate.work_locations.split(',').map((x) => x.trim()).filter(Boolean),
+            },
+          }),
+        }),
       });
       const data = await res.json() as { user?: Member; error?: string };
       if (!res.ok || !data.user) throw new Error(data.error ?? 'Save failed');
@@ -277,7 +343,11 @@ export default function EditProfile({ user, sessionToken, onSave, onClose }: Pro
             <select
               className="dkinput"
               value={form.employment_status}
-              onChange={(e) => setForm((f) => ({ ...f, employment_status: e.target.value }))}
+              onChange={(e) => {
+                const employment_status = e.target.value;
+                // Choosing "Open to Work" switches on "Open to new roles"
+                setForm((f) => ({ ...f, employment_status, open_to_roles: employment_status === 'Open to Work' ? true : f.open_to_roles }));
+              }}
               required
               style={{ appearance: 'auto' }}
             >
@@ -288,6 +358,76 @@ export default function EditProfile({ user, sessionToken, onSave, onClose }: Pro
               <option>Resting</option>
             </select>
           </Field>
+
+          {/* Open to new roles */}
+          <div className="rounded-xl border border-zinc-700/60 bg-zinc-800/40 px-4 py-3 flex flex-col gap-4">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="text-sm font-medium text-zinc-200">Open to new roles</p>
+                <p className="text-xs text-zinc-500 mt-0.5">Shows a badge on your profile. Everything below is optional.</p>
+              </div>
+              <Switch
+                checked={form.open_to_roles}
+                label="Open to new roles"
+                onChange={(v) => setForm((f) => ({ ...f, open_to_roles: v }))}
+              />
+            </div>
+
+            {form.open_to_roles && (
+              <>
+                <Field label="Roles you're looking for">
+                  <input className="dkinput" value={candidate.roles_sought} maxLength={200} onChange={(e) => setC({ roles_sought: e.target.value })} placeholder="e.g. CTO, Head of IT" />
+                </Field>
+
+                <Field label="Type of work">
+                  <Chips options={WORK_TYPES} selected={candidate.work_types} onToggle={(x) => setC({ work_types: toggleIn(candidate.work_types, x) })} />
+                </Field>
+
+                <Field label="Working">
+                  <Chips options={WORK_ARRANGEMENTS} selected={candidate.work_arrangements} onToggle={(x) => setC({ work_arrangements: toggleIn(candidate.work_arrangements, x) })} />
+                </Field>
+
+                <Field label="Locations you'd work in">
+                  <input className="dkinput" value={candidate.work_locations} onChange={(e) => setC({ work_locations: e.target.value })} placeholder="e.g. Birmingham, Nottingham, Leicester" />
+                  <p className="text-xs text-zinc-600">Separate places with commas</p>
+                </Field>
+
+                <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 px-3 py-3 flex flex-col gap-4">
+                  <p className="text-xs text-amber-300">
+                    <strong>For recruiters only.</strong> Other members never see your notice period or pay.
+                  </p>
+
+                  <Field label="Notice period">
+                    <select className="dkinput" value={candidate.notice_period} onChange={(e) => setC({ notice_period: e.target.value })} style={{ appearance: 'auto' }}>
+                      <option value="">Not saying</option>
+                      {NOTICE_PERIODS.map((n) => <option key={n}>{n}</option>)}
+                    </select>
+                  </Field>
+
+                  <Field label="Salary sought (£ a year)">
+                    <Range min={candidate.salary_min} max={candidate.salary_max} onMin={(v) => setC({ salary_min: v })} onMax={(v) => setC({ salary_max: v })} placeholders={['e.g. 90000', 'e.g. 120000']} />
+                  </Field>
+
+                  <Field label="Day rate sought (£ a day)">
+                    <Range min={candidate.day_rate_min} max={candidate.day_rate_max} onMin={(v) => setC({ day_rate_min: v })} onMax={(v) => setC({ day_rate_max: v })} placeholders={['e.g. 650', 'e.g. 900']} />
+                  </Field>
+
+                  <Field label="What recruiters can see">
+                    <div className="flex flex-col gap-2 text-sm text-zinc-300">
+                      <label className="flex items-start gap-2">
+                        <input type="radio" name="recruiter_visibility" className="mt-1 accent-violet-500" checked={candidate.recruiter_visibility === 'anonymous'} onChange={() => setC({ recruiter_visibility: 'anonymous' })} />
+                        <span>Anonymous: my role and the details above, without my name, employer or contact details. Recruiters can ask for an introduction.</span>
+                      </label>
+                      <label className="flex items-start gap-2">
+                        <input type="radio" name="recruiter_visibility" className="mt-1 accent-violet-500" checked={candidate.recruiter_visibility === 'named'} onChange={() => setC({ recruiter_visibility: 'named' })} />
+                        <span>Named: also show my name, LinkedIn and contact email.</span>
+                      </label>
+                    </div>
+                  </Field>
+                </div>
+              </>
+            )}
+          </div>
 
           <Field label="Contact Email">
             <input className="dkinput" type="email" value={form.contact_email} onChange={(e) => setForm((f) => ({ ...f, contact_email: e.target.value }))} placeholder="you@company.com" />
@@ -380,6 +520,59 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
     <div className="flex flex-col gap-1.5">
       <label className="text-xs font-medium text-zinc-500 uppercase tracking-widest">{label}</label>
       {children}
+    </div>
+  );
+}
+
+function Switch({ checked, label, onChange }: { checked: boolean; label: string; onChange: (v: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={() => onChange(!checked)}
+      className={`relative w-11 h-6 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2 shrink-0 ${
+        checked ? 'bg-violet-600' : 'bg-zinc-700'
+      }`}
+    >
+      <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-5' : 'translate-x-0'}`} />
+    </button>
+  );
+}
+
+function Chips({ options, selected, onToggle }: { options: string[]; selected: string[]; onToggle: (x: string) => void }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {options.map((o) => {
+        const on = selected.includes(o);
+        return (
+          <button
+            key={o}
+            type="button"
+            aria-pressed={on}
+            onClick={() => onToggle(o)}
+            className={`text-xs font-medium px-3 py-1.5 rounded-full border transition-colors ${
+              on ? 'bg-violet-500/15 border-violet-500/40 text-violet-400' : 'bg-zinc-900 border-zinc-700 text-zinc-400 hover:text-zinc-200'
+            }`}
+          >
+            {on ? '✓ ' : ''}{o}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function Range({ min, max, onMin, onMax, placeholders }: {
+  min: string; max: string; onMin: (v: string) => void; onMax: (v: string) => void; placeholders: [string, string];
+}) {
+  const clean = (v: string) => v.replace(/[^0-9]/g, '');
+  return (
+    <div className="flex items-center gap-2">
+      <input className="dkinput" inputMode="numeric" aria-label="From" value={min} onChange={(e) => onMin(clean(e.target.value))} placeholder={placeholders[0]} />
+      <span className="text-zinc-500 text-sm">to</span>
+      <input className="dkinput" inputMode="numeric" aria-label="To" value={max} onChange={(e) => onMax(clean(e.target.value))} placeholder={placeholders[1]} />
     </div>
   );
 }

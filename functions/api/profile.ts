@@ -1,4 +1,5 @@
 import { Env, getSessionUser, json, parseTechStack } from './_shared';
+import { getCandidate, ownerView, saveCandidate } from './_candidate';
 
 const LINKEDIN_RE = /^https?:\/\/(www\.)?linkedin\.com\/in\//i;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -14,6 +15,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
       tech_stack: parseTechStack(user.tech_stack),
       ask_me_about: parseTechStack(user.ask_me_about),
     },
+    candidate: ownerView(await getCandidate(env, user.id)),
   });
 };
 
@@ -58,6 +60,9 @@ export const onRequestPut: PagesFunction<Env> = async (context) => {
   // Only change is_public when the client sends it, so older clients don't reset it
   const is_public = typeof body.is_public === 'boolean' ? (body.is_public ? 1 : 0) : user.is_public;
 
+  // Open to new roles: only change it when the client sends it, so older clients don't reset it
+  const open_to_roles = typeof body.open_to_roles === 'boolean' ? (body.open_to_roles ? 1 : 0) : user.open_to_roles;
+
   const ALLOWED_STATUSES = ['Employed', 'Self-Employed', 'Open to Work', 'Resting'];
   const employment_status = typeof body.employment_status === 'string' && ALLOWED_STATUSES.includes(body.employment_status)
     ? body.employment_status
@@ -85,14 +90,21 @@ export const onRequestPut: PagesFunction<Env> = async (context) => {
     }
   }
 
+  // Candidate details first, so a validation error leaves the profile untouched.
+  // Saving while open to roles counts as reconfirming (for the 90-day expiry in step 3).
+  if (body.candidate && typeof body.candidate === 'object') {
+    const err = await saveCandidate(env, user.id, body.candidate as Record<string, unknown>, open_to_roles === 1);
+    if (err) return json({ error: err }, 400);
+  }
+
   await env.DB.prepare(
     `UPDATE members SET
       name = ?, bio = ?, location = ?, company = ?, role = ?,
       contact_email = ?, secondary_email = ?, linkedin_url = ?, ask_me_about = ?,
-      avatar_url = ?, high_contrast = ?, is_public = ?, employment_status = ?, updated_at = CURRENT_TIMESTAMP
+      avatar_url = ?, high_contrast = ?, is_public = ?, employment_status = ?, open_to_roles = ?, updated_at = CURRENT_TIMESTAMP
      WHERE id = ?`,
   )
-    .bind(name, bio, location, company, role, contact_email, secondary_email, linkedin_url, ask_me_about, avatar_url, high_contrast, is_public, employment_status, user.id)
+    .bind(name, bio, location, company, role, contact_email, secondary_email, linkedin_url, ask_me_about, avatar_url, high_contrast, is_public, employment_status, open_to_roles, user.id)
     .run();
 
   const updated = await env.DB.prepare('SELECT * FROM members WHERE id = ?')
@@ -107,5 +119,6 @@ export const onRequestPut: PagesFunction<Env> = async (context) => {
       tech_stack: parseTechStack(updated.tech_stack),
       ask_me_about: parseTechStack(updated.ask_me_about),
     },
+    candidate: ownerView(await getCandidate(env, user.id)),
   });
 };

@@ -1,13 +1,15 @@
-import type { Member } from '../types';
+import type { DirectoryMember } from '../types';
 import { nameLines } from '../names';
 
 interface Props {
-  member: Member;
+  member: DirectoryMember;
   onBack: () => void;
 }
 
 export default function MemberProfile({ member, onBack }: Props) {
-  const initials = (member.name ?? member.email)
+  const tags = member.ask_me_about ?? [];
+  const candidate = member.open_to_roles ? member.candidate : null;
+  const initials = (member.name ?? 'Member')
     .split(' ').slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
   return (
@@ -39,7 +41,7 @@ export default function MemberProfile({ member, onBack }: Props) {
 
           {/* Name */}
           <h1 className="font-display text-3xl leading-tight font-bold text-zinc-100">
-            {nameLines(member.name ?? member.email).map((line, i) => (
+            {nameLines(member.name ?? 'Member').map((line, i) => (
               <span key={i} className="block">{line}</span>
             ))}
           </h1>
@@ -59,6 +61,12 @@ export default function MemberProfile({ member, onBack }: Props) {
                 : 'bg-violet-500/15 text-violet-400'
             }`}>
               {member.employment_status}
+            </span>
+          )}
+
+          {member.open_to_roles && (
+            <span className="inline-flex items-center mt-2 ml-2 text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300">
+              Open to new roles
             </span>
           )}
 
@@ -98,12 +106,25 @@ export default function MemberProfile({ member, onBack }: Props) {
             )}
           </div>
 
+          {/* Open to new roles: what other members may see (never pay or notice period) */}
+          {candidate && (candidate.roles_sought || candidate.work_types.length > 0 || candidate.work_arrangements.length > 0 || candidate.work_locations.length > 0) && (
+            <div className="mt-5 pt-5 border-t border-zinc-800">
+              <p className="font-display text-xs font-bold text-violet-400 uppercase tracking-widest mb-2.5">Open to new roles</p>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+                {candidate.roles_sought && <CandidateFact label="Looking for" value={candidate.roles_sought} />}
+                {candidate.work_types.length > 0 && <CandidateFact label="Type of work" value={candidate.work_types.join(', ')} />}
+                {candidate.work_arrangements.length > 0 && <CandidateFact label="Working" value={candidate.work_arrangements.join(', ')} />}
+                {candidate.work_locations.length > 0 && <CandidateFact label="Locations" value={candidate.work_locations.join(', ')} />}
+              </dl>
+            </div>
+          )}
+
           {/* Ask me about */}
-          {member.ask_me_about?.length > 0 && (
+          {tags.length > 0 && (
             <div className="mt-5 pt-5 border-t border-zinc-800">
               <p className="font-display text-xs font-bold text-violet-400 uppercase tracking-widest mb-2.5">Ask me about</p>
               <div className="flex flex-wrap gap-2">
-                {member.ask_me_about.map((tag) => (
+                {tags.map((tag) => (
                   <span key={tag} className="bg-zinc-800 text-zinc-300 text-xs rounded-lg px-2.5 py-1">
                     {tag}
                   </span>
@@ -114,7 +135,7 @@ export default function MemberProfile({ member, onBack }: Props) {
 
           {/* Bio */}
           {member.bio && (
-            <p className={`text-sm text-zinc-400 leading-relaxed ${member.ask_me_about?.length > 0 ? 'mt-4' : 'mt-5 pt-5 border-t border-zinc-800'}`}>
+            <p className={`text-sm text-zinc-400 leading-relaxed ${tags.length > 0 ? 'mt-4' : 'mt-5 pt-5 border-t border-zinc-800'}`}>
               {member.bio}
             </p>
           )}
@@ -181,5 +202,14 @@ function LinkedInIcon() {
     <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
       <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
     </svg>
+  );
+}
+
+function CandidateFact({ label, value }: { label: string; value: string }) {
+  return (
+    <>
+      <dt className="text-zinc-500">{label}</dt>
+      <dd className="text-zinc-300">{value}</dd>
+    </>
   );
 }
