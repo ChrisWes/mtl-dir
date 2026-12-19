@@ -309,7 +309,7 @@ function ContactCard({ name, email, tint }: { name: string; email: string; tint:
       <span aria-hidden="true" className={`flex size-11 flex-none items-center justify-center rounded-full text-[22px] ${tint}`}>✉️</span>
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="text-sm text-muted">{name}</span>
-        <span className="text-[17px] font-semibold [overflow-wrap:anywhere] text-teal">{email}</span>
+        <span className="text-[15px] sm:text-[17px] font-semibold [overflow-wrap:anywhere] sm:whitespace-nowrap text-teal">{email}</span>
       </span>
     </a>
   );
@@ -322,7 +322,7 @@ function Contact() {
         <div className="flex-[999_1_420px]">
           <SectionHead eyebrow="Contact" title="Want to join, or just say hello?" intro="MTL is run by Chris and Martin. Drop either of us a line." />
         </div>
-        <div className="flex flex-[1_1_340px] flex-col justify-center gap-3">
+        <div className="flex flex-[1_1_420px] flex-col justify-center gap-3">
           <ContactCard name="Chris" email="chris@midlandstechleaders.co.uk" tint="bg-tint-peach" />
           <ContactCard name="Martin" email="martin@midlandstechleaders.co.uk" tint="bg-tint-sky" />
         </div>
