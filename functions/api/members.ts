@@ -1,4 +1,4 @@
-import { Env, getSessionUser, json, parseTechStack } from './_shared';
+import { Env, getSessionUser, hasFullAccess, json, parseTechStack } from './_shared';
 import { memberView } from './_candidate';
 
 // The member directory, as seen by another signed-in member.
@@ -39,7 +39,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
   if (!user) return json({ error: 'Unauthorized' }, 401);
   if (user.status !== 'approved') return json({ error: 'Forbidden' }, 403);
 
-  const hasFullAccess = !user.access_restricted && !!(user.company && user.location);
+  const fullAccess = hasFullAccess(user);
 
   const { searchParams } = new URL(request.url);
   const q = searchParams.get('q')?.trim() ?? '';
@@ -106,7 +106,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     members = members.filter((m) => m.tech_stack.includes(techFilter));
   }
 
-  if (!hasFullAccess) {
+  if (!fullAccess) {
     return json({ members: members.map((m) => ({ id: m.id, name: m.name, avatar_url: m.avatar_url })) });
   }
 

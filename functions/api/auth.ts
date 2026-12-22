@@ -1,4 +1,4 @@
-import { Env, verifyGoogleJWT, json } from './_shared';
+import { Env, MemberRow, verifyGoogleJWT, json, selfView } from './_shared';
 
 function generateSessionId(): string {
   const bytes = new Uint8Array(32);
@@ -46,22 +46,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
 
   const member = await env.DB.prepare('SELECT * FROM members WHERE email = ?')
     .bind(email)
-    .first<{
-      id: number;
-      email: string;
-      name: string | null;
-      bio: string | null;
-      location: string | null;
-      company: string | null;
-      role: string | null;
-      tech_stack: string;
-      ask_me_about: string;
-      linkedin_url: string | null;
-      twitter_url: string | null;
-      website_url: string | null;
-      avatar_url: string | null;
-      status: string;
-    }>();
+    .first<MemberRow>();
 
   if (!member) return json({ error: 'Failed to fetch member' }, 500);
 
@@ -84,10 +69,6 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
 
   return json({
     sessionToken: sessionId,
-    user: {
-      ...member,
-      tech_stack: (() => { try { return JSON.parse(member.tech_stack ?? '[]'); } catch { return []; } })(),
-      ask_me_about: (() => { try { return JSON.parse(member.ask_me_about ?? '[]'); } catch { return []; } })(),
-    },
+    user: selfView(member),
   });
 };

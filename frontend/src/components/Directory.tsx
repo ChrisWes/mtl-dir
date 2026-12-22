@@ -34,7 +34,7 @@ interface Props {
 
 export default function Directory({ sessionToken, currentUser, onUserUpdate, onSignOut }: Props) {
   const isAdmin = currentUser.email === ADMIN_EMAIL;
-  const hasFullAccess = !currentUser.access_restricted && !!(currentUser.company && currentUser.location);
+  const hasFullAccess = currentUser.full_access;
   const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash));
   const [clickedMember, setClickedMember] = useState<DirectoryMember | null>(null);
   const [members, setMembers] = useState<DirectoryMember[]>([]);

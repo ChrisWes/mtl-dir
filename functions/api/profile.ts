@@ -1,4 +1,4 @@
-import { Env, getSessionUser, json, parseTechStack } from './_shared';
+import { Env, MemberRow, getSessionUser, json, selfView } from './_shared';
 import { getCandidate, ownerView, saveCandidate } from './_candidate';
 
 const LINKEDIN_RE = /^https?:\/\/(www\.)?linkedin\.com\/in\//i;
@@ -10,11 +10,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
   if (!user) return json({ error: 'Unauthorized' }, 401);
 
   return json({
-    user: {
-      ...user,
-      tech_stack: parseTechStack(user.tech_stack),
-      ask_me_about: parseTechStack(user.ask_me_about),
-    },
+    user: selfView(user),
     candidate: ownerView(await getCandidate(env, user.id)),
   });
 };
@@ -112,16 +108,12 @@ export const onRequestPut: PagesFunction<Env> = async (context) => {
 
   const updated = await env.DB.prepare('SELECT * FROM members WHERE id = ?')
     .bind(user.id)
-    .first<{ tech_stack: string; ask_me_about: string } & Record<string, unknown>>();
+    .first<MemberRow>();
 
   if (!updated) return json({ error: 'Failed to fetch updated profile' }, 500);
 
   return json({
-    user: {
-      ...updated,
-      tech_stack: parseTechStack(updated.tech_stack),
-      ask_me_about: parseTechStack(updated.ask_me_about),
-    },
+    user: selfView(updated),
     candidate: ownerView(await getCandidate(env, user.id)),
   });
 };

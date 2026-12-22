@@ -20,6 +20,7 @@ interface AdminMemberRow {
   high_contrast: number;
   access_restricted: number;
   is_governance: number;
+  newsletter_token: string | null;
   status: 'pending' | 'approved';
   created_at: string;
   updated_at: string;
@@ -41,7 +42,8 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     `SELECT * FROM members WHERE consent_given = 1 ORDER BY created_at DESC`,
   ).all<AdminMemberRow>();
 
-  const users = (results ?? []).map((u) => ({
+  // Newsletter unsubscribe tokens stay on the server, even for the admin
+  const users = (results ?? []).map(({ newsletter_token: _token, ...u }) => ({
     ...u,
     tech_stack: parseTechStack(u.tech_stack),
     ask_me_about: parseTechStack(u.ask_me_about),

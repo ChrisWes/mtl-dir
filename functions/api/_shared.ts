@@ -131,6 +131,44 @@ export function json(data: unknown, status = 200): Response {
   });
 }
 
+// A member's own record, as sent to their browser. Listed field by field so
+// admin-only fields never reach it: the restricted flag (never disclosed to
+// members), governance, nudge dates and the newsletter unsubscribe token.
+// full_access says whether they see members' details; it deliberately doesn't
+// say why not.
+export function selfView(m: MemberRow) {
+  return {
+    id: m.id,
+    email: m.email,
+    name: m.name,
+    bio: m.bio,
+    location: m.location,
+    company: m.company,
+    role: m.role,
+    tech_stack: parseTechStack(m.tech_stack),
+    ask_me_about: parseTechStack(m.ask_me_about),
+    contact_email: m.contact_email,
+    secondary_email: m.secondary_email,
+    linkedin_url: m.linkedin_url,
+    twitter_url: m.twitter_url,
+    website_url: m.website_url,
+    avatar_url: m.avatar_url,
+    consent_given: !!m.consent_given,
+    high_contrast: !!m.high_contrast,
+    open_to_roles: !!m.open_to_roles,
+    newsletter: !!m.newsletter,
+    employment_status: m.employment_status,
+    status: m.status,
+    updated_at: m.updated_at,
+    full_access: hasFullAccess(m),
+  };
+}
+
+// Whether a member sees other members' details (members.ts enforces this)
+export function hasFullAccess(m: Pick<MemberRow, 'access_restricted' | 'company' | 'location'>): boolean {
+  return !m.access_restricted && !!(m.company && m.location);
+}
+
 export function parseTechStack(raw: string | null): string[] {
   try {
     return JSON.parse(raw ?? '[]');

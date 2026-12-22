@@ -16,14 +16,13 @@ export interface Member {
   avatar_url: string | null;
   consent_given: boolean;
   high_contrast: boolean;
-  access_restricted: boolean;
-  is_public: boolean;
-  is_governance: boolean;
   open_to_roles: boolean;
   newsletter: boolean;
   employment_status: string | null;
   status: 'pending' | 'approved';
   updated_at: string | null;
+  // Worked out by the server: whether this member sees other members' details
+  full_access: boolean;
 }
 
 // "Open to new roles" details, as the member sees their own (includes pay)
@@ -98,7 +97,10 @@ declare global {
 
 export const ADMIN_EMAIL = 'chris.weston@gmail.com';
 
+// The admin sees the admin-only flags that members' own records leave out
 export interface AdminUser extends Member {
   created_at: string;
+  access_restricted: boolean;
+  is_governance: boolean;
 }
 
