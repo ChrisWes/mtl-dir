@@ -6,10 +6,14 @@ import PendingPage from './components/PendingPage';
 import Directory from './components/Directory';
 import RecruiterApp from './components/RecruiterApp';
 import StillLooking from './components/StillLooking';
+import Unsubscribe from './components/Unsubscribe';
 
 const isRecruiterHash = () => window.location.hash.startsWith('#/recruiters');
 // The link in the 80-day "still open to new roles?" reminder email
 const stillLookingHash = () => window.location.hash.match(/^#\/still-looking\/([0-9a-f]{48})$/)?.[1] ?? null;
+
+// The personal unsubscribe link in newsletter emails
+const unsubscribeHash = () => window.location.hash.match(/^#\/unsubscribe\/([0-9a-f]{48})$/)?.[1] ?? null;
 
 const SESSION_KEY = 'tld_session';
 
@@ -44,11 +48,17 @@ function reducer(state: AuthState, action: Action): AuthState {
 export default function App() {
   const [recruiterMode, setRecruiterMode] = useState(isRecruiterHash);
   const [stillLookingToken, setStillLookingToken] = useState(stillLookingHash);
+  const [unsubscribeToken, setUnsubscribeToken] = useState(unsubscribeHash);
   useEffect(() => {
-    const onHash = () => { setRecruiterMode(isRecruiterHash()); setStillLookingToken(stillLookingHash()); };
+    const onHash = () => {
+      setRecruiterMode(isRecruiterHash());
+      setStillLookingToken(stillLookingHash());
+      setUnsubscribeToken(unsubscribeHash());
+    };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
+  if (unsubscribeToken) return <Unsubscribe token={unsubscribeToken} />;
   if (stillLookingToken) return <StillLooking token={stillLookingToken} />;
   return recruiterMode ? <RecruiterApp /> : <MemberApp />;
 }

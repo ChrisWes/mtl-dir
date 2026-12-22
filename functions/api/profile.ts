@@ -63,6 +63,9 @@ export const onRequestPut: PagesFunction<Env> = async (context) => {
   // Open to new roles: only change it when the client sends it, so older clients don't reset it
   const open_to_roles = typeof body.open_to_roles === 'boolean' ? (body.open_to_roles ? 1 : 0) : user.open_to_roles;
 
+  // Newsletter: only change it when the client sends it
+  const newsletter = typeof body.newsletter === 'boolean' ? (body.newsletter ? 1 : 0) : user.newsletter;
+
   const ALLOWED_STATUSES = ['Employed', 'Self-Employed', 'Open to Work', 'Resting'];
   const employment_status = typeof body.employment_status === 'string' && ALLOWED_STATUSES.includes(body.employment_status)
     ? body.employment_status
@@ -101,10 +104,10 @@ export const onRequestPut: PagesFunction<Env> = async (context) => {
     `UPDATE members SET
       name = ?, bio = ?, location = ?, company = ?, role = ?,
       contact_email = ?, secondary_email = ?, linkedin_url = ?, ask_me_about = ?,
-      avatar_url = ?, high_contrast = ?, is_public = ?, employment_status = ?, open_to_roles = ?, updated_at = CURRENT_TIMESTAMP
+      avatar_url = ?, high_contrast = ?, is_public = ?, employment_status = ?, open_to_roles = ?, newsletter = ?, updated_at = CURRENT_TIMESTAMP
      WHERE id = ?`,
   )
-    .bind(name, bio, location, company, role, contact_email, secondary_email, linkedin_url, ask_me_about, avatar_url, high_contrast, is_public, employment_status, open_to_roles, user.id)
+    .bind(name, bio, location, company, role, contact_email, secondary_email, linkedin_url, ask_me_about, avatar_url, high_contrast, is_public, employment_status, open_to_roles, newsletter, user.id)
     .run();
 
   const updated = await env.DB.prepare('SELECT * FROM members WHERE id = ?')

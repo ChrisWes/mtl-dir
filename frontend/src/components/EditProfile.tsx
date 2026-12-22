@@ -94,6 +94,7 @@ export default function EditProfile({ user, sessionToken, onSave, onClose }: Pro
     avatar_url: user.avatar_url ?? null as string | null,
     high_contrast: !!user.high_contrast,
     open_to_roles: !!user.open_to_roles,
+    newsletter: user.newsletter === undefined ? true : !!user.newsletter,
   });
   const [candidate, setCandidate] = useState<CandidateForm>(emptyCandidate);
   const [candidateLoaded, setCandidateLoaded] = useState(false);
@@ -459,6 +460,28 @@ export default function EditProfile({ user, sessionToken, onSave, onClose }: Pro
               />
             </div>
           </Field>
+
+          {/* Member newsletter */}
+          <div className="flex items-center justify-between gap-4 rounded-xl border border-zinc-700/60 bg-zinc-800/40 px-4 py-3">
+            <div>
+              <p className="text-sm font-medium text-zinc-200">Member newsletter</p>
+              <p className="text-xs text-zinc-500 mt-0.5">Get the Midlands Tech Leaders newsletter by email</p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={form.newsletter}
+              aria-label="Member newsletter"
+              onClick={() => setForm((f) => ({ ...f, newsletter: !f.newsletter }))}
+              className={`relative w-11 h-6 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2 focus:ring-offset-zinc-900 shrink-0 ${
+                form.newsletter ? 'bg-violet-600' : 'bg-zinc-700'
+              }`}
+            >
+              <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${
+                form.newsletter ? 'translate-x-5' : 'translate-x-0'
+              }`} />
+            </button>
+          </div>
 
           {/* Display preference */}
           <div className="flex items-center justify-between rounded-xl border border-zinc-700/60 bg-zinc-800/40 px-4 py-3">

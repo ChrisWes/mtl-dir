@@ -30,6 +30,7 @@ export interface MemberRow {
   is_public: number;
   is_governance: number;
   open_to_roles: number;
+  newsletter: number;
   employment_status: string | null;
   status: 'pending' | 'approved';
   created_at: string;

@@ -34,8 +34,8 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
 
   // Upsert member — insert if not exists, leave status unchanged if exists
   await env.DB.prepare(
-    `INSERT INTO members (email, name, avatar_url, status)
-     VALUES (?, ?, ?, 'pending')
+    `INSERT INTO members (email, name, avatar_url, status, newsletter_token)
+     VALUES (?, ?, ?, 'pending', lower(hex(randomblob(24))))
      ON CONFLICT(email) DO UPDATE SET
        name = COALESCE(excluded.name, members.name),
        avatar_url = COALESCE(excluded.avatar_url, members.avatar_url),

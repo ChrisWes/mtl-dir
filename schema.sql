@@ -22,6 +22,8 @@ CREATE TABLE IF NOT EXISTS members (
   open_to_roles INTEGER NOT NULL DEFAULT 0,
   employment_status TEXT,
   nudge_sent_at DATETIME,
+  newsletter INTEGER NOT NULL DEFAULT 1,
+  newsletter_token TEXT,
   status TEXT NOT NULL DEFAULT 'pending',
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
@@ -121,3 +123,6 @@ SELECT
 FROM candidate_profiles c
 JOIN members m ON m.id = c.member_id
 WHERE m.status = 'approved' AND m.consent_given = 1 AND m.open_to_roles = 1 AND c.ref IS NOT NULL;
+
+-- Personal link for unsubscribing from the member newsletter
+CREATE UNIQUE INDEX IF NOT EXISTS idx_members_newsletter_token ON members(newsletter_token);

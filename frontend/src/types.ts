@@ -20,6 +20,7 @@ export interface Member {
   is_public: boolean;
   is_governance: boolean;
   open_to_roles: boolean;
+  newsletter: boolean;
   employment_status: string | null;
   status: 'pending' | 'approved';
   updated_at: string | null;
