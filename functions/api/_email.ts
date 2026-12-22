@@ -155,8 +155,8 @@ export function approvedEmail(name: string | null, siteUrl: string): string {
   const displayName = escapeHtml(name ?? 'there');
   return layout(
     `You're approved, ${displayName}! 🎉`,
-    p(`Great news — your Midlands Tech Leaders account has been approved. You now have full access to the member directory.`) +
-    p(`Complete your profile so other members can find and connect with you.`) +
+    p(`Great news — your Midlands Tech Leaders account has been approved. You now have access to the full member directory.`) +
+    p(`To see members' full details, you'll need to add your <strong style="color:#12202C;">company</strong> and <strong style="color:#12202C;">location</strong> to your profile. You can do this by clicking/pressing your name or pic at the top right of the app. The more you fill in, the easier it is for other members to find and connect with you.`) +
     `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 8px;"><tr>
       <td style="background:#0B6E5B;border-radius:999px;">
         <a href="${escapeHtml(siteUrl)}" style="display:inline-block;padding:14px 28px;font-size:16px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:999px;">Access the directory →</a>
